@@ -1,0 +1,2894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FUTURE PLANNER'S SACCO — Member Savings Portal, 5% Loan Interest Tracker & Proportional Dividends" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>FUTURE PLANNER'S SACCO — Member Portal &amp; Interest Ledger</title>
+
+  <!-- Inline SVG Favicon (Works cleanly on GitHub Pages with zero external icon files) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='2.2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 3v9l6.36 6.36'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes pulseSave {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .saving-pulse {
+      animation: pulseSave 0.8s ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 1: CIRCLE LOGIN GATE                                             -->
+  <!-- ===================================================================== -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <!-- Top Brand Banner -->
+      <div class="bg-slate-900 px-6 py-7 text-center border-b border-slate-800 relative">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-400 mb-3 shadow-inner">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v9l6.36 6.36" />
+          </svg>
+        </div>
+        <h1 class="text-xl font-extrabold text-white tracking-tight">FUTURE PLANNER'S SACCO</h1>
+        <p class="text-xs text-emerald-300 font-medium mt-1">Unlimited Savings • Zero-Bias Ledger • 5% Loan Dividends</p>
+      </div>
+
+      <!-- Login Form -->
+      <div class="p-6 sm:p-7 space-y-5">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-900 leading-relaxed">
+          <div class="font-bold flex items-center gap-1.5 mb-1">
+            <span>🛡️</span> Manual Login &amp; Personal Password Security
+          </div>
+          Sign in manually with your <strong>Circle ID</strong> and <strong>Password</strong>. Passwords are never saved in the browser—every session requires manual sign-in, and members create their own password once with a personal security question.
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label for="loginCircleId" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Circle ID</label>
+            <input type="text" id="loginCircleId" required autocomplete="off" placeholder="e.g. FPC-001 or ADMIN" class="w-full px-4 py-3 text-sm font-mono uppercase bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="loginPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Password</label>
+              <button type="button" onclick="openCreatePasswordModal()" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-600 underline cursor-pointer">
+                Create Password (First Time)
+              </button>
+            </div>
+            <input type="password" id="loginPassword" required autocomplete="off" placeholder="Enter your password" class="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all" />
+            <div class="mt-1.5 flex justify-end">
+              <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] font-semibold text-amber-700 hover:text-amber-600 underline cursor-pointer">
+                Forgot Password? Reset via Security Question
+              </button>
+            </div>
+          </div>
+
+          <div id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3.5 py-2.5 rounded-xl">
+            Invalid Circle ID or Password. First-time members should click "Create Password (First Time)", or use "Forgot Password?" to reset via your security question.
+          </div>
+
+          <button type="submit" class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md hover:shadow-lg transition-all cursor-pointer">
+            Access Circle Portal
+          </button>
+        </form>
+
+        <!-- Manual Login Info Note -->
+        <div class="pt-3 border-t border-slate-100 text-center space-y-1.5">
+          <p class="text-[11px] font-semibold text-slate-600">
+            Create your password once and use it every time you log in manually.
+          </p>
+          <p class="text-[11px] text-slate-400">
+            Members (<span class="font-mono">FPC-001</span> to <span class="font-mono">FPC-027</span>): Set up your password &amp; security question once, or reset anytime if forgotten.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- AUTHENTICATED APPLICATION SHELL                                       -->
+  <!-- ===================================================================== -->
+  <div id="appShell" class="hidden flex-col min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center shadow-inner shrink-0">
+            <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v9l6.36 6.36" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">FUTURE PLANNER'S SACCO</h1>
+              <span id="loggedInUserBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                Member
+              </span>
+              <span id="autoSaveBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-emerald-300 border border-slate-700" title="All ledger records are automatically saved">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span id="autoSaveText">Auto-Saved</span>
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block">Unlimited Savings Accumulation • Timestamped Deposits • Automated Alerts</p>
+          </div>
+        </div>
+
+        <!-- Global Controls -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <!-- Set / Change Password Button -->
+          <button onclick="openForgotPasswordModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition-all cursor-pointer" title="Reset password using your security question">
+            <span>🔑</span>
+            <span class="hidden md:inline">Security &amp; Reset</span>
+          </button>
+
+          <!-- Currency Toggle -->
+          <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700">
+            <button id="btnCurrencyUGX" onclick="setCurrency('UGX')" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-500 text-slate-950 transition-all cursor-pointer">
+              UGX
+            </button>
+            <button id="btnCurrencyUSD" onclick="setCurrency('USD')" class="px-2.5 py-1 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition-all cursor-pointer">
+              USD
+            </button>
+          </div>
+
+          <!-- Backup / Restore Button -->
+          <button onclick="openBackupModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all cursor-pointer" title="Download or restore a backup copy of all data">
+            <span>💾</span>
+            <span class="hidden md:inline">Backup / Restore</span>
+          </button>
+
+          <!-- Logout Button -->
+          <button onclick="handleLogout()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-rose-600/90 text-slate-200 hover:text-white border border-slate-700 transition-all cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Multi-Page Navigation Links -->
+      <nav class="bg-slate-950/60 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-2">
+          <button id="navTabContributions" onclick="navigateTo('contributions')" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 bg-emerald-600 text-white shadow-xs cursor-pointer">
+            <span>1. Savings &amp; Deposit Logs</span>
+          </button>
+          <button id="navTabLoans" onclick="navigateTo('loans')" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer">
+            <span>2. Loans &amp; 5% Monthly Interest</span>
+          </button>
+          <button id="navTabDistribution" onclick="navigateTo('distribution')" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer">
+            <span>3. Proportional Interest Distribution</span>
+          </button>
+          <button id="navTabMessages" onclick="navigateTo('messages')" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer">
+            <span id="navTabMessagesLabel">4. Alerts &amp; Feedback to Admin</span>
+            <span id="unreadMessagesBadge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500 text-white">0</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Page Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- Privacy & Anonymization Notice Banner -->
+      <div id="privacyNoticeBanner" class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 font-bold text-sm">
+            👁️
+          </div>
+          <div>
+            <h2 id="privacyBannerTitle" class="text-sm font-bold text-slate-900">Unbiased Savings &amp; Instant Update Protection</h2>
+            <p id="privacyBannerText" class="text-xs text-slate-600 mt-0.5">
+              There is <strong>no upper limit</strong> on savings—every deposit accumulates automatically with exact timestamps. Peer identities appear as <strong>Member A, Member B, Member C...</strong> to prevent bias.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button id="btnQuickFeedbackBanner" onclick="navigateTo('messages')" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition-all cursor-pointer">
+            <span>📩</span> Report Missing Update / Message Admin
+          </button>
+          <button id="btnAdminRecordDeposit" onclick="openDepositModal()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs transition-all cursor-pointer">
+            + Credit Savings Deposit
+          </button>
+          <button id="btnAdminAddMember" onclick="openMemberModal()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition-all cursor-pointer">
+            + Add Member
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 1: SAVINGS, DEPOSIT TIMESTAMPS & UNBIASED PERCENTAGES          -->
+      <!-- =================================================================== -->
+      <div id="pageContributions" class="space-y-6">
+
+        <!-- KPI Summary Cards (4 Cards — No Target Cap) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Card 1: Total Accumulated Pool -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Circle Savings Pool</span>
+              <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600 font-bold text-xs">100%</span>
+            </div>
+            <div id="kpiTotalCollected" class="mt-3 text-2xl font-extrabold text-slate-900 tracking-tight">UGX 0</div>
+            <p class="mt-1.5 text-xs text-slate-500">Unlimited cumulative savings across all members</p>
+          </div>
+
+          <!-- Card 2: Your Accumulated Savings -->
+          <div class="bg-white rounded-2xl p-5 border border-emerald-300/80 shadow-xs hover:shadow-md transition-shadow ring-2 ring-emerald-500/10">
+            <div class="flex items-center justify-between">
+              <span id="kpiPersonalLabel" class="text-xs font-bold uppercase tracking-wider text-emerald-700">Your Accumulated Savings</span>
+              <span class="p-2 rounded-xl bg-emerald-100 text-emerald-700 font-bold text-xs">★</span>
+            </div>
+            <div id="kpiPersonalPaid" class="mt-3 text-2xl font-extrabold text-emerald-700 tracking-tight">UGX 0</div>
+            <p id="kpiPersonalSub" class="mt-1.5 text-xs text-slate-600 font-medium">0 deposits recorded • Unlimited cap</p>
+          </div>
+
+          <!-- Card 3: Your Share of Circle Pool (%) -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+              <span id="kpiShareLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Your Circle Ownership Share</span>
+              <span class="p-2 rounded-xl bg-indigo-50 text-indigo-600 font-bold text-xs">%</span>
+            </div>
+            <div id="kpiPersonalShare" class="mt-3 text-2xl font-extrabold text-slate-900 tracking-tight">0.0%</div>
+            <div class="mt-2.5 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div id="kpiShareBar" class="bg-indigo-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Card 4: Active Savers & Deposit Transactions -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Circle Deposit Activity</span>
+              <span class="p-2 rounded-xl bg-sky-50 text-sky-600 font-bold text-xs">⏱</span>
+            </div>
+            <div id="kpiTotalDepositsCount" class="mt-3 text-2xl font-extrabold text-slate-900 tracking-tight">0 Deposits</div>
+            <p id="kpiMembersBreakdown" class="mt-1.5 text-xs text-slate-500">Across 0 circle members</p>
+          </div>
+        </section>
+
+        <!-- Member's Deposit Edit Consent Banner (Shown when Admin edits a deposit requiring consent) -->
+        <section id="memberPendingConsentSection" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-amber-200 text-amber-900 flex items-center justify-center font-extrabold text-sm">✍️</span>
+              <div>
+                <h3 class="text-sm font-extrabold text-amber-950">Deposit Edit Consent &amp; Verification Required</h3>
+                <p class="text-xs text-amber-800">The Admin edited one or more of your deposit records. Please review the changes below and confirm your consent or flag a dispute.</p>
+              </div>
+            </div>
+          </div>
+          <div id="memberPendingConsentList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Member's Own Deposit Timestamps Log (Visible when logged in as a Member) -->
+        <section id="personalDepositHistoryCard" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-xs overflow-hidden">
+          <div class="p-5 border-b border-emerald-100 bg-emerald-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span>🕒</span> My Deposit History &amp; Exact Timestamps
+              </h3>
+              <p class="text-xs text-slate-600 mt-0.5">Every deposit you make is logged below with the exact date, time, and running accumulated balance.</p>
+            </div>
+            <button onclick="navigateTo('messages')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 shadow-2xs transition-all cursor-pointer self-start sm:self-auto">
+              <span>⚠️</span> Missing a Deposit? Notify Admin
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4 sm:px-6">#</th>
+                  <th class="py-3 px-4">Date &amp; Exact Time</th>
+                  <th class="py-3 px-4">Reference / Note</th>
+                  <th class="py-3 px-4 text-right">Amount Deposited</th>
+                  <th class="py-3 px-4 sm:px-6 text-right">Cumulative Balance After</th>
+                </tr>
+              </thead>
+              <tbody id="personalDepositHistoryBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Data Visualizations Section -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Doughnut / Pie Chart: Share of Total Pool (%) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs flex flex-col">
+            <div class="mb-4">
+              <h2 class="text-base font-bold text-slate-900">Share of Circle Pool (%)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Proportional equity ownership (only your name is revealed; peers are anonymized)</p>
+            </div>
+            <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
+              <canvas id="poolShareChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Bar Chart: Accumulated Savings Comparison -->
+          <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Accumulated Member Savings Comparison</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Unlimited cumulative savings across FUTURE PLANNER'S SACCO</p>
+              </div>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+                <button id="chartModeAmountBtn" onclick="setBarChartMode('amount')" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition-all cursor-pointer">
+                  Accumulated Amount
+                </button>
+                <button id="chartModePercentBtn" onclick="setBarChartMode('percent')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                  Pool Share (%)
+                </button>
+              </div>
+            </div>
+            <div class="relative flex-1 min-h-[260px]">
+              <canvas id="memberProgressChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Circle Member Savings & Timestamp Ledger -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Circle Savings Ledger &amp; Deposit Timestamps</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Unlimited accumulation • Click <strong>View Timestamps</strong> on any row to see individual deposit times</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <!-- Search Input -->
+              <div class="relative flex-1 sm:flex-initial">
+                <input type="text" id="searchInput" oninput="renderContributionsView()" placeholder="Search your name or alias..." class="w-full sm:w-52 pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all" />
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                </svg>
+              </div>
+
+              <!-- Sort Dropdown -->
+              <select id="sortSelect" onchange="renderContributionsView()" class="px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="paidDesc">Highest Savings First</option>
+                <option value="recentDesc">Most Recent Deposit First</option>
+                <option value="depositsDesc">Most Frequent Saver</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4 sm:px-6">Member Display</th>
+                  <th class="py-3.5 px-4 text-right">Accumulated Savings</th>
+                  <th class="py-3.5 px-4 text-center">Deposits Made</th>
+                  <th class="py-3.5 px-4">Last Deposit Date &amp; Time</th>
+                  <th class="py-3.5 px-4 text-right">Share of Pool (%)</th>
+                  <th class="py-3.5 px-4 sm:px-6 text-right">Timestamp Log / Actions</th>
+                </tr>
+              </thead>
+              <tbody id="membersTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+
+          <div id="emptyState" class="hidden py-12 px-4 text-center">
+            <p class="text-sm font-semibold text-slate-700">No circle members match your filter</p>
+            <p class="text-xs text-slate-500 mt-1">Try clearing your search input.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 2: LOANS & 5% MONTHLY INTEREST LEDGER                          -->
+      <!-- =================================================================== -->
+      <div id="pageLoans" class="hidden space-y-6">
+        <!-- Loan KPI Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Circle Borrowers</span>
+            <div id="kpiActiveBorrowers" class="mt-3 text-2xl font-extrabold text-slate-900">0 Members</div>
+            <p class="mt-1.5 text-xs text-slate-500">Peers anonymized for unbiased tracking</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Loan Principal Issued</span>
+            <div id="kpiTotalPrincipal" class="mt-3 text-2xl font-extrabold text-slate-900">UGX 0</div>
+            <p class="mt-1.5 text-xs text-slate-500">Disbursed from FUTURE PLANNER'S SACCO Pool</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-amber-300/80 shadow-xs bg-amber-50/30">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Monthly Interest (5% / Mo)</span>
+              <span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">5.0%</span>
+            </div>
+            <div id="kpiMonthlyInterest" class="mt-3 text-2xl font-extrabold text-amber-700">UGX 0</div>
+            <p class="mt-1.5 text-xs text-amber-800/80">Generated every month on active loans</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-emerald-300/80 shadow-xs bg-emerald-50/30">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Total Accrued Interest Pool</span>
+            <div id="kpiTotalAccruedInterest" class="mt-3 text-2xl font-extrabold text-emerald-700">UGX 0</div>
+            <p class="mt-1.5 text-xs text-emerald-800/80">Available for member distribution</p>
+          </div>
+        </section>
+
+        <!-- Loans Table Card -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Members With Active Loans (5% Monthly Interest Rate)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Every loan carries a fixed <strong>5% monthly interest</strong> charge calculated on principal borrowed</p>
+            </div>
+            <button id="btnAdminIssueLoan" onclick="openLoanModal()" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-xs transition-all cursor-pointer">
+              + Issue New 5% Loan
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4 sm:px-6">Borrower (Anonymized)</th>
+                  <th class="py-3.5 px-4 text-right">Loan Principal</th>
+                  <th class="py-3.5 px-4 text-center">Interest Rate</th>
+                  <th class="py-3.5 px-4 text-right">Monthly Interest (5%)</th>
+                  <th class="py-3.5 px-4 text-center">Duration</th>
+                  <th class="py-3.5 px-4 text-right">Total Interest Accrued</th>
+                  <th class="py-3.5 px-4 text-right">Total Repayment Due</th>
+                  <th id="loansAdminActionCol" class="hidden py-3.5 px-4 sm:px-6 text-right">Admin</th>
+                </tr>
+              </thead>
+              <tbody id="loansTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 3: PROPORTIONAL INTEREST DISTRIBUTION                          -->
+      <!-- =================================================================== -->
+      <div id="pageDistribution" class="hidden space-y-6">
+        <!-- Distribution Formula Explanation Banner -->
+        <div class="bg-gradient-to-r from-slate-900 to-emerald-950 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5 max-w-2xl">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                Equitable Savings-Weighted Dividend Rule
+              </span>
+              <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">How 5% Loan Interest Is Distributed Among Members</h2>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                All interest collected from the 5% monthly loans is shared equitably among FUTURE PLANNER'S SACCO members <strong>in exact proportion to the amount of money each member has accumulated</strong>:
+              </p>
+              <div class="pt-1 font-mono text-xs text-emerald-300 bg-slate-950/50 inline-block px-3 py-1.5 rounded-xl border border-slate-800">
+                Member Interest Payout = Total Interest Pool × (Member Accumulated Savings ÷ Total Circle Savings)
+              </div>
+            </div>
+
+            <!-- Your Personal Payout Highlight Box -->
+            <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-4 sm:min-w-[260px]">
+              <div class="text-xs font-semibold text-emerald-300 uppercase tracking-wider" id="distPersonalTitle">Your Accrued Dividend Share</div>
+              <div id="distPersonalAccrued" class="text-2xl font-extrabold text-white mt-1">UGX 0</div>
+              <div class="mt-2 pt-2 border-t border-white/15 flex items-center justify-between text-xs">
+                <span class="text-slate-300">Monthly Rate Share:</span>
+                <span id="distPersonalMonthly" class="font-bold text-emerald-300">UGX 0 / mo</span>
+              </div>
+              <div class="flex items-center justify-between text-xs mt-1">
+                <span class="text-slate-300">Your Savings Weight:</span>
+                <span id="distPersonalWeight" class="font-bold text-white">0.00%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Distribution Breakdown Table -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-200/80">
+            <h2 class="text-base font-bold text-slate-900">Member-by-Member Proportional Interest Distribution</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Calculated automatically from each member's accumulated savings balance and total 5% loan interest generated</p>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4 sm:px-6">Member Display</th>
+                  <th class="py-3.5 px-4 text-right">Accumulated Savings</th>
+                  <th class="py-3.5 px-4 text-right">Savings Weight (%)</th>
+                  <th class="py-3.5 px-4 text-right">Monthly Interest Dividend</th>
+                  <th class="py-3.5 px-4 sm:px-6 text-right">Total Accrued Interest Dividend</th>
+                </tr>
+              </thead>
+              <tbody id="distributionTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 4: AUTOMATED DEPOSIT ALERTS & MEMBER FEEDBACK TO ADMIN         -->
+      <!-- =================================================================== -->
+      <div id="pageMessages" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+          <!-- LEFT COLUMN: Write Complaint / Feedback to Admin (Member) OR Admin Quick Broadcast/Stats -->
+          <div class="lg:col-span-5 space-y-6">
+            <!-- Member Feedback / Unrecorded Deposit Report Form -->
+            <div id="memberFeedbackComposerCard" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div class="px-6 py-4 bg-slate-900 text-white">
+                <h2 class="text-base font-bold flex items-center gap-2">
+                  <span>✍️</span> Send Feedback / Report Unrecorded Deposit
+                </h2>
+                <p class="text-xs text-emerald-300 mt-0.5">Messages go directly to the FUTURE PLANNER'S SACCO Admin</p>
+              </div>
+
+              <form id="complaintForm" onsubmit="handleComplaintSubmit(event)" class="p-6 space-y-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Message Category</label>
+                  <select id="complaintCategory" onchange="autoSaveFormDrafts()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="Missing / Unrecorded Deposit">Missing / Unrecorded Deposit</option>
+                    <option value="Incorrect Deposit Amount">Incorrect Deposit Amount</option>
+                    <option value="Loan Inquiry">Loan Inquiry (5% Monthly)</option>
+                    <option value="General Circle Feedback">General Circle Feedback</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Amount Paid (Optional, if reporting a deposit)</label>
+                  <input type="number" id="complaintClaimedAmount" oninput="autoSaveFormDrafts()" min="0" step="500" placeholder="e.g. 50000" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Message to Admin</label>
+                    <span class="text-[10px] font-semibold text-emerald-700">Auto-saves draft as you type</span>
+                  </div>
+                  <textarea id="complaintMessageInput" oninput="autoSaveFormDrafts()" rows="4" required placeholder="Describe when you deposited your money, mobile money/bank reference, or any feedback for the Admin..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all cursor-pointer">
+                  Send Message to Admin
+                </button>
+              </form>
+            </div>
+
+            <!-- Admin Summary Box (Visible when logged in as Admin) -->
+            <div id="adminInboxSummaryCard" class="hidden bg-white rounded-2xl border border-amber-200 shadow-xs p-6 space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-lg">
+                  📬
+                </div>
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">Admin Member Support Desk</h2>
+                  <p class="text-xs text-slate-500">Review member deposit complaints &amp; credit missing funds</p>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Whenever you credit a member's deposit or edit a past deposit, the system <strong>automatically sends a timestamped confirmation message</strong> to that member's inbox.
+              </p>
+              <button onclick="openDepositModal()" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs transition-all cursor-pointer">
+                + Credit a Member Deposit Now
+              </button>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Automated Deposit Update Alerts & Complaint Threads -->
+          <div class="lg:col-span-7 space-y-6">
+
+            <!-- Section A: Automated System Deposit & Edit Notifications -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div class="p-5 border-b border-slate-200 flex items-center justify-between gap-2 bg-emerald-50/40">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <span>🔔</span> Automatic Deposit &amp; Edit Notifications
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Sent automatically every time savings are credited or edited</p>
+                </div>
+                <button onclick="markAllAlertsRead()" class="text-xs font-bold text-emerald-700 hover:text-emerald-600 px-3 py-1.5 rounded-lg bg-emerald-100/70 cursor-pointer">
+                  Mark All Read
+                </button>
+              </div>
+              <div id="autoAlertsList" class="divide-y divide-slate-100 max-h-[340px] overflow-y-auto"></div>
+            </section>
+
+            <!-- Section B: Member Complaints & Admin Responses -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div class="p-5 border-b border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                  <h3 id="complaintsListTitle" class="text-base font-bold text-slate-900">Member Complaints &amp; Admin Replies</h3>
+                  <p id="complaintsListSub" class="text-xs text-slate-500 mt-0.5">Direct communication channel between circle members and the Admin</p>
+                </div>
+              </div>
+              <div id="complaintsThreadList" class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto"></div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- GitHub Pages Clean Footer -->
+    <footer class="bg-white border-t border-slate-200/80 py-4 px-4 sm:px-6 lg:px-8 mt-auto">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <div>
+          <strong class="text-slate-700">FUTURE PLANNER'S SACCO</strong> • Official Member Savings &amp; Interest Portal
+        </div>
+        <div>
+          Static Web Edition • Hosted on GitHub Pages (<span class="font-mono text-slate-600">index.html</span>)
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS (DEPOSIT, TIMESTAMP HISTORY, EDIT DEPOSIT, LOANS, PASSWORD)    -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal 1: Admin Credit Savings Deposit -->
+  <div id="depositModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Credit Unlimited Savings Deposit</h3>
+          <p class="text-xs text-emerald-300">Accumulates automatically &amp; sends instant alert to member</p>
+        </div>
+        <button onclick="closeModal('depositModal')" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">✕</button>
+      </div>
+      <form id="depositForm" onsubmit="handleDepositSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Select Circle Member</label>
+          <select id="depositMemberSelect" onchange="updateDepositMemberInfo()" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs">
+          <span class="text-emerald-900 font-semibold">Current Accumulated Savings:</span>
+          <span id="depositCurrentAccumulated" class="font-extrabold text-emerald-800 text-sm">UGX 0</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Deposit Amount to Add (UGX — No Upper Limit)</label>
+          <input type="number" id="depositAmountInput" min="100" step="100" required placeholder="e.g. 20000" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Reference / Receipt Note</label>
+          <input type="text" id="depositNoteInput" placeholder="e.g. MTN MoMo Ref #84920 or Cash Receipt" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal('depositModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-xs cursor-pointer">
+            Credit Deposit &amp; Auto-Alert
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Member Deposit Timestamp History Log -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-xl border border-slate-200 overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="historyModalTitle" class="text-base font-bold">Member Deposit Timestamps</h3>
+          <p id="historyModalSub" class="text-xs text-emerald-300 mt-0.5">Complete log of every deposit time and accumulated balance</p>
+        </div>
+        <button onclick="closeModal('historyModal')" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">✕</button>
+      </div>
+      <div class="overflow-y-auto flex-1">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th class="py-3 px-4 sm:px-6">#</th>
+              <th class="py-3 px-4">Date &amp; Exact Time</th>
+              <th class="py-3 px-4">Reference / Note</th>
+              <th class="py-3 px-4 text-right">Amount</th>
+              <th class="py-3 px-4 sm:px-6 text-right">Accumulated Balance</th>
+            </tr>
+          </thead>
+          <tbody id="historyModalBody" class="divide-y divide-slate-100 text-sm"></tbody>
+        </table>
+      </div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <span id="historyModalEditHint" class="text-[11px] text-slate-500">Every deposit is permanently timestamped.</span>
+        <button onclick="closeModal('historyModal')" class="px-4 py-2 text-xs font-bold bg-slate-900 text-white rounded-xl hover:bg-slate-800 cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Create Personal Member Password Once (With Security Question) -->
+  <div id="createPasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden max-h-[92vh] overflow-y-auto">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">One-Time Password &amp; Security Setup</h3>
+          <p class="text-xs text-emerald-300">Create your personal password once and set a recovery question</p>
+        </div>
+        <button onclick="closeModal('createPasswordModal')" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">✕</button>
+      </div>
+      <form id="createPasswordForm" onsubmit="handleCreatePasswordSubmit(event)" class="p-6 space-y-4">
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900 leading-relaxed">
+          You only create your password <strong>once</strong>. After saving, always log in with that password. If you ever forget it, your chosen security question will let you reset it.
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Your Circle ID</label>
+          <input type="text" id="customPassCircleId" required autocomplete="off" placeholder="e.g. FPC-001" class="w-full px-3.5 py-2.5 text-sm font-mono uppercase bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Create Your Password (min. 4 characters)</label>
+          <input type="password" id="customPassNew" required minlength="4" autocomplete="off" placeholder="Choose a password you will remember" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Confirm Password</label>
+          <input type="password" id="customPassConfirm" required minlength="4" autocomplete="off" placeholder="Re-enter your password" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="pt-2 border-t border-slate-200 space-y-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Choose a Security Question (For Password Recovery)</label>
+            <select id="customSecurityQuestion" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Phone Number">What is your Phone Number?</option>
+              <option value="Email Address">What is your Email Address?</option>
+              <option value="Primary School">What is the name of your Primary School?</option>
+              <option value="Friend's Given Name">What is your close Friend's Given Name?</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Your Security Answer</label>
+            <input type="text" id="customSecurityAnswer" required autocomplete="off" placeholder="Enter your answer (e.g. 0772123456 or St. Marys)" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <div id="customPassError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></div>
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal('createPasswordModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-xs cursor-pointer">
+            Save My Password &amp; Security
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 7B: Forgot Password — Reset Using Security Question -->
+  <div id="forgotPasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden max-h-[92vh] overflow-y-auto">
+      <div class="px-6 py-4 bg-amber-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Reset Forgotten Password</h3>
+          <p class="text-xs text-amber-200">Verify your Circle ID and Security Question to set a new password</p>
+        </div>
+        <button onclick="closeModal('forgotPasswordModal')" class="text-amber-200 hover:text-white p-1 rounded-lg cursor-pointer">✕</button>
+      </div>
+      <form id="forgotPasswordForm" onsubmit="handleForgotPasswordSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Your Circle ID</label>
+          <input type="text" id="resetPassCircleId" oninput="lookupMemberSecurityQuestion()" required autocomplete="off" placeholder="e.g. FPC-001" class="w-full px-3.5 py-2.5 text-sm font-mono uppercase bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <div id="resetSecurityQuestionBox" class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1">
+          <div class="font-bold text-amber-950">Your Saved Security Question:</div>
+          <div id="resetSecurityQuestionLabel" class="text-amber-900 font-semibold">Enter your Circle ID above to load your security question...</div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Your Security Answer</label>
+          <input type="text" id="resetSecurityAnswerInput" required autocomplete="off" placeholder="Enter your exact security answer" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">New Password (min. 4 characters)</label>
+          <input type="password" id="resetPassNew" required minlength="4" autocomplete="off" placeholder="Enter your new password" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Confirm New Password</label>
+          <input type="password" id="resetPassConfirm" required minlength="4" autocomplete="off" placeholder="Re-enter your new password" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <div id="resetPassError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal('forgotPasswordModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white rounded-xl shadow-xs cursor-pointer">
+            Verify &amp; Reset Password
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Admin Edit Former or Current Deposit (With Member Consent & Notification) -->
+  <div id="editDepositModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-amber-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Edit Member Deposit Record</h3>
+          <p class="text-xs text-amber-200">Correct current or former deposits • Triggers member notification &amp; consent</p>
+        </div>
+        <button onclick="closeModal('editDepositModal')" class="text-slate-200 hover:text-white p-1 rounded-lg">✕</button>
+      </div>
+      <form id="editDepositForm" onsubmit="handleEditDepositSubmit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="editDepositMemberId" />
+        <input type="hidden" id="editDepositId" />
+
+        <!-- Original Record Summary -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700" id="editDepositMemberName">Member</span>
+            <span class="font-mono text-slate-500" id="editDepositSeqLabel">Deposit #1</span>
+          </div>
+          <div class="text-slate-600">
+            Original Amount: <strong class="text-slate-900" id="editDepositOriginalAmount">UGX 0</strong> • Recorded: <span id="editDepositOriginalTime">-</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Corrected Amount (UGX)</label>
+            <input type="number" id="editDepositAmountInput" min="0" step="500" required class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Deposit Date &amp; Time</label>
+            <input type="text" id="editDepositTimestampInput" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Updated Reference / Note</label>
+          <input type="text" id="editDepositNoteInput" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Reason for Correction (Sent to Member)</label>
+          <input type="text" id="editDepositReasonInput" required placeholder="e.g. Adjusted mobile money receipt amount from UGX 45,000 to UGX 50,000" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+          <label class="inline-flex items-start gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" id="requireMemberConsentCheckbox" checked class="w-4 h-4 mt-0.5 rounded border-amber-400 text-amber-600 focus:ring-amber-500 cursor-pointer" />
+            <span class="text-xs text-amber-950 leading-relaxed">
+              <strong>Notify member &amp; request explicit consent:</strong> Sends an immediate before-and-after alert to the member's dashboard and inbox so they can verify and consent to this correction.
+            </span>
+          </label>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal('editDepositModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white rounded-xl shadow-xs cursor-pointer">
+            Save Edit &amp; Notify Member
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Admin Add Member (Allows UGX 0 Initial Deposit) -->
+  <div id="memberModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-base font-bold">Add New Circle Member</h3>
+        <button onclick="closeModal('memberModal')" class="text-slate-400 hover:text-white p-1 rounded-lg">✕</button>
+      </div>
+      <form id="memberForm" onsubmit="handleMemberSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Member Full Name</label>
+          <input type="text" id="memberNameInput" required placeholder="e.g. Namukasa Brenda" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Opening Deposit (UGX — Enter 0 if no deposit yet)</label>
+          <input type="number" id="memberPaidInput" min="0" step="500" value="0" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Members with UGX 0 can still log in, view circle stats, and start depositing anytime.</p>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal('memberModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-xs cursor-pointer">Add Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4B: Admin Delete Member Confirmation -->
+  <div id="deleteMemberModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-rose-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Delete Circle Member</h3>
+          <p class="text-xs text-rose-200">Permanent member removal • Recalculates circle pool percentages</p>
+        </div>
+        <button onclick="closeModal('deleteMemberModal')" class="text-rose-200 hover:text-white p-1 rounded-lg cursor-pointer">✕</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <input type="hidden" id="deleteMemberIdInput" />
+        <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-950 space-y-1">
+          <div class="font-bold">Are you sure you want to remove this member from FUTURE PLANNER'S SACCO?</div>
+          <div id="deleteMemberSummaryText" class="text-rose-900 font-semibold pt-1"></div>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          This action will remove the member's profile and deposit records from the circle ledger and automatically recalculate the pool shares for all remaining members.
+        </p>
+        <div id="deleteMemberError" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></div>
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal('deleteMemberModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+          <button type="button" onclick="confirmDeleteMember()" class="px-5 py-2.5 text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white rounded-xl shadow-xs cursor-pointer">
+            Delete Member Permanently
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Admin Issue 5% Loan -->
+  <div id="loanModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Issue Circle Loan (5% Monthly Interest)</h3>
+          <p class="text-xs text-amber-300">Interest is shared among savers by savings proportion</p>
+        </div>
+        <button onclick="closeModal('loanModal')" class="text-slate-400 hover:text-white p-1 rounded-lg">✕</button>
+      </div>
+      <form id="loanForm" onsubmit="handleLoanSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Select Borrowing Member</label>
+          <select id="loanMemberSelect" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Loan Principal Amount (UGX)</label>
+          <input type="number" id="loanPrincipalInput" min="1000" step="1000" required placeholder="e.g. 50000" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Loan Duration (Months at 5% / Month)</label>
+          <input type="number" id="loanMonthsInput" min="1" max="36" value="2" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal('loanModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white rounded-xl shadow-xs cursor-pointer">Approve 5% Loan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: Admin Reply to Member Complaint -->
+  <div id="replyComplaintModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-base font-bold">Reply &amp; Resolve Member Message</h3>
+        <button onclick="closeModal('replyComplaintModal')" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">✕</button>
+      </div>
+      <form id="replyComplaintForm" onsubmit="handleReplyComplaintSubmit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="replyComplaintId" />
+        <div id="replyComplaintPreview" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Admin Response Message</label>
+          <textarea id="replyComplaintText" rows="3" required placeholder="Write your response to the member..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal('replyComplaintModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-xs cursor-pointer">Send Reply &amp; Resolve</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 8: Auto-Save Backup & Restore Data -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Auto-Save Data Backup &amp; Restore</h3>
+          <p class="text-xs text-emerald-300">Keep an extra safe copy of all FUTURE PLANNER'S SACCO records</p>
+        </div>
+        <button onclick="closeModal('backupModal')" class="text-slate-400 hover:text-white p-1 rounded-lg">✕</button>
+      </div>
+      <div class="p-6 space-y-4 text-xs text-slate-600">
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+          <strong>Automatic Browser Save Is Active:</strong> All deposits, edits, member consent logs, loans, and messages are saved automatically in your browser storage.
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-bold text-slate-800">1. Download Backup File (.JSON)</div>
+          <p>Download a backup file to your phone or computer so you never lose records even if you switch devices.</p>
+          <button type="button" onclick="exportBackupJson()" class="w-full py-2.5 px-4 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer">
+            ⬇️ Download Full Circle Backup (.JSON)
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 space-y-2">
+          <div class="font-bold text-slate-800">2. Restore From Backup File</div>
+          <input type="file" id="restoreFileInput" accept=".json" onchange="importBackupJson(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800 cursor-pointer" />
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+          <button type="button" onclick="resetDemoData()" class="text-rose-600 hover:underline font-bold cursor-pointer">
+            Reset to Official 27-Member Roster
+          </button>
+          <button type="button" onclick="closeModal('backupModal')" class="px-4 py-2 font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl cursor-pointer">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5 text-xs font-medium">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toastMessage">Action completed</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    "use strict";
+    // =========================================================================
+    // CONSTANTS & OFFICIAL 27-MEMBER ROSTER (BLANK LOANS)
+    // =========================================================================
+    const STORAGE_KEY_MEMBERS = 'fpc_sacco_members_real_v5';
+    const STORAGE_KEY_LOANS = 'fpc_sacco_loans_real_v5';
+    const STORAGE_KEY_ALERTS = 'fpc_sacco_alerts_real_v5';
+    const STORAGE_KEY_COMPLAINTS = 'fpc_sacco_complaints_real_v5';
+    const STORAGE_KEY_EDIT_LOGS = 'fpc_sacco_deposit_edit_logs_real_v5';
+    const STORAGE_KEY_SESSION = 'fpc_active_session_real_v5';
+    const STORAGE_KEY_SAVED_CREDS = 'fpc_saved_credentials_real_v5';
+    const STORAGE_KEY_DRAFTS = 'fpc_form_drafts_real_v5';
+    const STORAGE_KEY_PREFS = 'fpc_user_prefs_real_v5';
+    const USD_EXCHANGE_RATE = 3700;
+    const MONTHLY_INTEREST_RATE = 0.05; // 5% every month
+
+    // Official 27 FUTURE PLANNER'S SACCO Members & Exact Total Contributions
+    const DEFAULT_MEMBERS = [
+      {
+        id: 'FPC-001',
+        password: 'pass123',
+        name: 'KATUMBA ENOCK',
+        deposits: [
+          { id: 'DEP-1001', timestamp: 'Dec 01, 2026 at 09:30 AM', amount: 50000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-002',
+        password: 'pass123',
+        name: 'NYOMBE CHARLES',
+        deposits: [
+          { id: 'DEP-1002', timestamp: 'Dec 01, 2026 at 09:35 AM', amount: 5000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-003',
+        password: 'pass123',
+        name: 'ZZALWANGO VANESSA',
+        deposits: [
+          { id: 'DEP-1003', timestamp: 'Dec 01, 2026 at 09:40 AM', amount: 7000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-004',
+        password: 'pass123',
+        name: 'NANNUNGI GRACE',
+        deposits: [
+          { id: 'DEP-1004', timestamp: 'Dec 01, 2026 at 09:45 AM', amount: 14000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-005',
+        password: 'pass123',
+        name: 'NAMYALO NOREEN',
+        deposits: [
+          { id: 'DEP-1005', timestamp: 'Dec 01, 2026 at 09:50 AM', amount: 10000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-006',
+        password: 'pass123',
+        name: 'KABASITA PATRICIA',
+        deposits: [
+          { id: 'DEP-1006', timestamp: 'Dec 01, 2026 at 09:55 AM', amount: 5000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-007',
+        password: 'pass123',
+        name: 'NAMUTEBI CISSY',
+        deposits: [
+          { id: 'DEP-1007', timestamp: 'Dec 01, 2026 at 10:00 AM', amount: 5000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-008',
+        password: 'pass123',
+        name: 'SSEMAKULA GODFREY',
+        deposits: [
+          { id: 'DEP-1008', timestamp: 'Dec 01, 2026 at 10:05 AM', amount: 5000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-009',
+        password: 'pass123',
+        name: 'KAVUMA JORAM',
+        deposits: [
+          { id: 'DEP-1009', timestamp: 'Dec 01, 2026 at 10:10 AM', amount: 5000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-010',
+        password: 'pass123',
+        name: 'NALUKWAGO STECIA',
+        deposits: [
+          { id: 'DEP-1010', timestamp: 'Dec 01, 2026 at 10:15 AM', amount: 5000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-011',
+        password: 'pass123',
+        name: 'NDAGIRE SARAH',
+        deposits: [
+          { id: 'DEP-1011', timestamp: 'Dec 01, 2026 at 10:20 AM', amount: 40000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-012',
+        password: 'pass123',
+        name: 'MUWANGUZI DEVIS',
+        deposits: [
+          { id: 'DEP-1012', timestamp: 'Dec 01, 2026 at 10:25 AM', amount: 20000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-013',
+        password: 'pass123',
+        name: 'NAKAWUNDE GETRUDE',
+        deposits: [
+          { id: 'DEP-1013', timestamp: 'Dec 01, 2026 at 10:30 AM', amount: 10000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-014',
+        password: 'pass123',
+        name: 'MUKULU SHADRAC',
+        deposits: [
+          { id: 'DEP-1014', timestamp: 'Dec 01, 2026 at 10:35 AM', amount: 10000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-015',
+        password: 'pass123',
+        name: 'NANSUBUGA NUBBU',
+        deposits: [
+          { id: 'DEP-1015', timestamp: 'Dec 01, 2026 at 10:40 AM', amount: 6000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-016',
+        password: 'pass123',
+        name: 'MUGWANYA GODFREY',
+        deposits: [
+          { id: 'DEP-1016', timestamp: 'Dec 01, 2026 at 10:45 AM', amount: 1000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-017',
+        password: 'pass123',
+        name: 'KALYESUBULA GIDEON',
+        deposits: [
+          { id: 'DEP-1017', timestamp: 'Dec 01, 2026 at 10:50 AM', amount: 2000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-018',
+        password: 'pass123',
+        name: 'NABBANJA JULIA',
+        deposits: [
+          { id: 'DEP-1018', timestamp: 'Dec 01, 2026 at 10:55 AM', amount: 1000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-019',
+        password: 'pass123',
+        name: 'MUYINZA DAWN',
+        deposits: [
+          { id: 'DEP-1019', timestamp: 'Dec 10, 2026 at 07:50 PM', amount: 600, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-020',
+        password: 'pass123',
+        name: 'MUGAMBE YASIN',
+        deposits: [
+          { id: 'DEP-1020', timestamp: 'Dec 10, 2026 at 07:52 PM', amount: 1000, note: 'Total Verified Contribution', consentStatus: 'Not Required', editHistory: [] }
+        ]
+      },
+      {
+        id: 'FPC-021',
+        password: 'pass123',
+        name: 'NAJJEMBA PEACE',
+        deposits: []
+      },
+      {
+        id: 'FPC-022',
+        password: 'pass123',
+        name: 'SSENOGA RONALD',
+        deposits: []
+      },
+      {
+        id: 'FPC-023',
+        password: 'pass123',
+        name: 'NALUYIMA ISABELLA',
+        deposits: []
+      },
+      {
+        id: 'FPC-024',
+        password: 'pass123',
+        name: 'KYALIMPA JOSHUA',
+        deposits: []
+      },
+      {
+        id: 'FPC-025',
+        password: 'pass123',
+        name: 'ATUHAIRE GORDON',
+        deposits: []
+      },
+      {
+        id: 'FPC-026',
+        password: 'pass123',
+        name: 'NAKABIRI CHLOVIA',
+        deposits: []
+      },
+      {
+        id: 'FPC-027',
+        password: 'pass123',
+        name: 'ZZALWANGO CHLOE',
+        deposits: []
+      }
+    ];
+
+    // Loans list is blank since no member has taken a loan yet
+    const DEFAULT_LOANS = [];
+
+    const DEFAULT_ALERTS = [
+      {
+        id: 'ALT-101',
+        memberId: 'FPC-001',
+        timestamp: 'Dec 01, 2026 at 09:30 AM',
+        title: 'Contribution Verified: +UGX 50,000',
+        message: "Hello KATUMBA ENOCK, your contribution of UGX 50,000 has been verified in FUTURE PLANNER'S SACCO.",
+        read: false
+      },
+      {
+        id: 'ALT-102',
+        memberId: 'FPC-011',
+        timestamp: 'Dec 01, 2026 at 10:20 AM',
+        title: 'Contribution Verified: +UGX 40,000',
+        message: "Hello NDAGIRE SARAH, your contribution of UGX 40,000 has been verified in FUTURE PLANNER'S SACCO.",
+        read: false
+      }
+    ];
+
+    const DEFAULT_COMPLAINTS = [];
+
+    let members = [];
+    let loans = [];
+    let autoAlerts = [];
+    let complaints = [];
+    let depositEditLogs = [];
+    let currentUser = null;
+    let activePage = 'contributions';
+    let currentCurrency = 'UGX';
+    let barChartMode = 'amount';
+    let poolShareChartInstance = null;
+    let memberProgressChartInstance = null;
+
+    // =========================================================================
+    // INITIALIZATION & AUTO-SAVE PERSISTENCE
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Remove any legacy saved credentials or auto-login tokens
+      localStorage.removeItem(STORAGE_KEY_SESSION);
+      localStorage.removeItem(STORAGE_KEY_SAVED_CREDS);
+      sessionStorage.removeItem(STORAGE_KEY_SESSION);
+
+      loadData();
+      restorePreferences();
+      restoreFormDrafts();
+      showManualLoginScreen();
+    });
+
+    function loadData() {
+      const savedMembers = localStorage.getItem(STORAGE_KEY_MEMBERS);
+      const savedLoans = localStorage.getItem(STORAGE_KEY_LOANS);
+      const savedAlerts = localStorage.getItem(STORAGE_KEY_ALERTS);
+      const savedComplaints = localStorage.getItem(STORAGE_KEY_COMPLAINTS);
+      const savedEditLogs = localStorage.getItem(STORAGE_KEY_EDIT_LOGS);
+
+      try {
+        members = savedMembers ? JSON.parse(savedMembers) : JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
+        loans = savedLoans ? JSON.parse(savedLoans) : JSON.parse(JSON.stringify(DEFAULT_LOANS));
+        autoAlerts = savedAlerts ? JSON.parse(savedAlerts) : JSON.parse(JSON.stringify(DEFAULT_ALERTS));
+        complaints = savedComplaints ? JSON.parse(savedComplaints) : JSON.parse(JSON.stringify(DEFAULT_COMPLAINTS));
+        depositEditLogs = savedEditLogs ? JSON.parse(savedEditLogs) : [];
+      } catch (e) {
+        members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
+        loans = JSON.parse(JSON.stringify(DEFAULT_LOANS));
+        autoAlerts = JSON.parse(JSON.stringify(DEFAULT_ALERTS));
+        complaints = JSON.parse(JSON.stringify(DEFAULT_COMPLAINTS));
+        depositEditLogs = [];
+      }
+
+      if (!savedMembers) {
+        saveData(false);
+      }
+    }
+
+    function saveData(showIndicator = true) {
+      localStorage.setItem(STORAGE_KEY_MEMBERS, JSON.stringify(members));
+      localStorage.setItem(STORAGE_KEY_LOANS, JSON.stringify(loans));
+      localStorage.setItem(STORAGE_KEY_ALERTS, JSON.stringify(autoAlerts));
+      localStorage.setItem(STORAGE_KEY_COMPLAINTS, JSON.stringify(complaints));
+      localStorage.setItem(STORAGE_KEY_EDIT_LOGS, JSON.stringify(depositEditLogs));
+
+      if (showIndicator) {
+        triggerAutoSaveIndicator();
+      }
+    }
+
+    function triggerAutoSaveIndicator() {
+      const badge = document.getElementById('autoSaveBadge');
+      const text = document.getElementById('autoSaveText');
+      if (!badge || !text) return;
+      text.textContent = 'Saving...';
+      badge.classList.add('saving-pulse');
+      setTimeout(() => {
+        text.textContent = 'Auto-Saved';
+        badge.classList.remove('saving-pulse');
+      }, 650);
+    }
+
+    function savePreferences() {
+      localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify({
+        currency: currentCurrency,
+        activePage: activePage,
+        barChartMode: barChartMode
+      }));
+      triggerAutoSaveIndicator();
+    }
+
+    function restorePreferences() {
+      try {
+        const prefs = JSON.parse(localStorage.getItem(STORAGE_KEY_PREFS) || '{}');
+        if (prefs.currency) currentCurrency = prefs.currency;
+        if (prefs.activePage) activePage = prefs.activePage;
+        if (prefs.barChartMode) barChartMode = prefs.barChartMode;
+      } catch (e) {}
+    }
+
+    function autoSaveFormDrafts() {
+      const drafts = {
+        complaintCategory: document.getElementById('complaintCategory')?.value || '',
+        complaintClaimedAmount: document.getElementById('complaintClaimedAmount')?.value || '',
+        complaintMessageInput: document.getElementById('complaintMessageInput')?.value || ''
+      };
+      localStorage.setItem(STORAGE_KEY_DRAFTS, JSON.stringify(drafts));
+      triggerAutoSaveIndicator();
+    }
+
+    function restoreFormDrafts() {
+      try {
+        const drafts = JSON.parse(localStorage.getItem(STORAGE_KEY_DRAFTS) || '{}');
+        if (drafts.complaintCategory && document.getElementById('complaintCategory')) {
+          document.getElementById('complaintCategory').value = drafts.complaintCategory;
+        }
+        if (drafts.complaintClaimedAmount && document.getElementById('complaintClaimedAmount')) {
+          document.getElementById('complaintClaimedAmount').value = drafts.complaintClaimedAmount;
+        }
+        if (drafts.complaintMessageInput && document.getElementById('complaintMessageInput')) {
+          document.getElementById('complaintMessageInput').value = drafts.complaintMessageInput;
+        }
+      } catch (e) {}
+    }
+
+    function clearFormDrafts() {
+      localStorage.removeItem(STORAGE_KEY_DRAFTS);
+    }
+
+    function exportBackupJson() {
+      const payload = {
+        app: "FUTURE PLANNER'S SACCO",
+        exportedAt: formatCurrentTimestamp(),
+        members,
+        loans,
+        autoAlerts,
+        complaints,
+        depositEditLogs
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FUTURE_PLANNERS_SACCO_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup file downloaded!');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data.members)) throw new Error('Invalid backup format');
+          members = data.members;
+          loans = Array.isArray(data.loans) ? data.loans : [];
+          autoAlerts = Array.isArray(data.autoAlerts) ? data.autoAlerts : [];
+          complaints = Array.isArray(data.complaints) ? data.complaints : [];
+          depositEditLogs = Array.isArray(data.depositEditLogs) ? data.depositEditLogs : [];
+          saveData();
+          if (currentUser) renderAllViews();
+          closeModal('backupModal');
+          showToast('Backup restored successfully!');
+        } catch (err) {
+          showToast('Error: Invalid backup JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
+      loans = JSON.parse(JSON.stringify(DEFAULT_LOANS));
+      autoAlerts = JSON.parse(JSON.stringify(DEFAULT_ALERTS));
+      complaints = JSON.parse(JSON.stringify(DEFAULT_COMPLAINTS));
+      depositEditLogs = [];
+      saveData();
+      if (currentUser) renderAllViews();
+      closeModal('backupModal');
+      showToast('Reset to official 27-member roster.');
+    }
+
+    // =========================================================================
+    // AUTHENTICATION, ONE-TIME PASSWORD CREATION & SECURITY QUESTION RESET
+    // =========================================================================
+    function showManualLoginScreen() {
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('flex');
+      document.getElementById('loginCircleId').value = '';
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginErrorMsg').classList.add('hidden');
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const idInput = document.getElementById('loginCircleId').value.trim().toUpperCase();
+      const passInput = document.getElementById('loginPassword').value;
+      const errorBox = document.getElementById('loginErrorMsg');
+
+      if (idInput === 'ADMIN' && passInput === 'admin123') {
+        currentUser = { id: 'ADMIN', name: 'SACCO Treasurer / Admin', role: 'ADMIN' };
+        errorBox.classList.add('hidden');
+        document.getElementById('loginPassword').value = '';
+        enterPortal();
+        return;
+      }
+
+      const found = members.find(m => m.id.toUpperCase() === idInput);
+      if (found && found.password === passInput) {
+        currentUser = { id: found.id, name: found.name, role: 'MEMBER' };
+        errorBox.classList.add('hidden');
+        document.getElementById('loginPassword').value = '';
+        enterPortal();
+        return;
+      }
+
+      errorBox.classList.remove('hidden');
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      showManualLoginScreen();
+      showToast('Logged out safely.');
+    }
+
+    function enterPortal() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('flex');
+
+      const isAdmin = currentUser.role === 'ADMIN';
+      document.getElementById('loggedInUserBadge').textContent = isAdmin
+        ? 'ADMIN • Treasurer'
+        : `${currentUser.name} (${currentUser.id})`;
+
+      document.getElementById('btnAdminRecordDeposit').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnAdminAddMember').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnAdminIssueLoan').classList.toggle('hidden', !isAdmin);
+      document.getElementById('loansAdminActionCol').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminInboxSummaryCard').classList.toggle('hidden', !isAdmin);
+      document.getElementById('memberFeedbackComposerCard').classList.toggle('hidden', isAdmin);
+      document.getElementById('btnQuickFeedbackBanner').classList.toggle('hidden', isAdmin);
+
+      document.getElementById('navTabMessagesLabel').textContent = isAdmin
+        ? '4. Alerts & Member Complaints Inbox'
+        : '4. Alerts & Feedback to Admin';
+
+      setCurrency(currentCurrency);
+      navigateTo(activePage || 'contributions');
+    }
+
+    function openCreatePasswordModal() {
+      document.getElementById('customPassCircleId').value = currentUser && currentUser.role === 'MEMBER' ? currentUser.id : '';
+      document.getElementById('customPassNew').value = '';
+      document.getElementById('customPassConfirm').value = '';
+      document.getElementById('customSecurityQuestion').value = 'Phone Number';
+      document.getElementById('customSecurityAnswer').value = '';
+      document.getElementById('customPassError').classList.add('hidden');
+      openModal('createPasswordModal');
+    }
+
+    function handleCreatePasswordSubmit(event) {
+      event.preventDefault();
+      const cid = document.getElementById('customPassCircleId').value.trim().toUpperCase();
+      const newPass = document.getElementById('customPassNew').value;
+      const confirmPass = document.getElementById('customPassConfirm').value;
+      const secQuestion = document.getElementById('customSecurityQuestion').value;
+      const secAnswer = document.getElementById('customSecurityAnswer').value.trim();
+      const errEl = document.getElementById('customPassError');
+
+      const member = members.find(m => m.id.toUpperCase() === cid);
+      if (!member) {
+        errEl.textContent = 'Circle ID not found. Please enter a valid ID (e.g. FPC-001 to FPC-027).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (member.passwordConfigured) {
+        errEl.textContent = 'Password already created for this Circle ID. Use "Forgot Password? Reset via Security Question" to change it.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (newPass.length < 4 || newPass !== confirmPass) {
+        errEl.textContent = 'Passwords must match and be at least 4 characters long.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!secAnswer) {
+        errEl.textContent = 'Please enter an answer for your security question.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      member.password = newPass;
+      member.passwordConfigured = true;
+      member.securityQuestion = secQuestion;
+      member.securityAnswer = secAnswer.toLowerCase();
+
+      saveData();
+      closeModal('createPasswordModal');
+      document.getElementById('loginCircleId').value = member.id;
+      showToast(`Password & security question saved for ${member.name}! Log in manually now.`);
+    }
+
+    function openForgotPasswordModal() {
+      const presetId = currentUser && currentUser.role === 'MEMBER' ? currentUser.id : '';
+      document.getElementById('resetPassCircleId').value = presetId;
+      document.getElementById('resetSecurityAnswerInput').value = '';
+      document.getElementById('resetPassNew').value = '';
+      document.getElementById('resetPassConfirm').value = '';
+      document.getElementById('resetPassError').classList.add('hidden');
+      lookupMemberSecurityQuestion();
+      openModal('forgotPasswordModal');
+    }
+
+    function lookupMemberSecurityQuestion() {
+      const cid = document.getElementById('resetPassCircleId').value.trim().toUpperCase();
+      const labelEl = document.getElementById('resetSecurityQuestionLabel');
+      const member = members.find(m => m.id.toUpperCase() === cid);
+
+      if (!cid) {
+        labelEl.textContent = 'Enter your Circle ID above to load your security question...';
+        return;
+      }
+      if (!member) {
+        labelEl.textContent = 'Circle ID not recognized.';
+        return;
+      }
+      if (!member.securityQuestion) {
+        labelEl.textContent = 'No security question set yet. Click "Create Password (First Time)" on the login page first.';
+        return;
+      }
+
+      const questionMap = {
+        'Phone Number': 'What is your Phone Number?',
+        'Email Address': 'What is your Email Address?',
+        'Primary School': 'What is the name of your Primary School?',
+        "Friend's Given Name": "What is your close Friend's Given Name?"
+      };
+      labelEl.textContent = questionMap[member.securityQuestion] || member.securityQuestion;
+    }
+
+    function handleForgotPasswordSubmit(event) {
+      event.preventDefault();
+      const cid = document.getElementById('resetPassCircleId').value.trim().toUpperCase();
+      const answerInput = document.getElementById('resetSecurityAnswerInput').value.trim().toLowerCase();
+      const newPass = document.getElementById('resetPassNew').value;
+      const confirmPass = document.getElementById('resetPassConfirm').value;
+      const errEl = document.getElementById('resetPassError');
+
+      const member = members.find(m => m.id.toUpperCase() === cid);
+      if (!member || !member.securityAnswer) {
+        errEl.textContent = 'No security question configured for this Circle ID.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (answerInput !== member.securityAnswer) {
+        errEl.textContent = 'Incorrect security answer. Please check your answer and try again.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (newPass.length < 4 || newPass !== confirmPass) {
+        errEl.textContent = 'New passwords must match and be at least 4 characters.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      member.password = newPass;
+      member.passwordConfigured = true;
+      saveData();
+      closeModal('forgotPasswordModal');
+      document.getElementById('loginCircleId').value = member.id;
+      showToast(`Password reset successful for ${member.name}!`);
+    }
+
+    // =========================================================================
+    // NAVIGATION & ANONYMIZATION ENGINE
+    // =========================================================================
+    function navigateTo(page) {
+      activePage = page;
+      savePreferences();
+
+      const pages = {
+        contributions: 'pageContributions',
+        loans: 'pageLoans',
+        distribution: 'pageDistribution',
+        messages: 'pageMessages'
+      };
+      const tabs = {
+        contributions: 'navTabContributions',
+        loans: 'navTabLoans',
+        distribution: 'navTabDistribution',
+        messages: 'navTabMessages'
+      };
+
+      Object.keys(pages).forEach(key => {
+        const pageEl = document.getElementById(pages[key]);
+        const tabEl = document.getElementById(tabs[key]);
+        if (pageEl) pageEl.classList.toggle('hidden', key !== page);
+        if (tabEl) {
+          tabEl.className = key === page
+            ? 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 bg-emerald-600 text-white shadow-xs cursor-pointer'
+            : 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer';
+        }
+      });
+
+      renderAllViews();
+    }
+
+    function getAliasLabel(index) {
+      let label = '';
+      let n = index;
+      while (n >= 0) {
+        label = String.fromCharCode((n % 26) + 65) + label;
+        n = Math.floor(n / 26) - 1;
+      }
+      return `Member ${label}`;
+    }
+
+    function getAnonymizedRoster() {
+      const isAdmin = currentUser && currentUser.role === 'ADMIN';
+      const totalPool = members.reduce((sum, m) => {
+        const mTotal = (m.deposits || []).reduce((s, d) => s + Number(d.amount || 0), 0);
+        return sum + mTotal;
+      }, 0);
+
+      let peerCounter = 0;
+      return members.map(m => {
+        const deposits = Array.isArray(m.deposits) ? m.deposits : [];
+        let running = 0;
+        const depositsWithRunning = deposits.map((d, idx) => {
+          running += Number(d.amount || 0);
+          return { ...d, seq: idx + 1, runningBalance: running };
+        });
+
+        const totalPaid = running;
+        const isSelf = currentUser && currentUser.role === 'MEMBER' && currentUser.id === m.id;
+        let displayName = '';
+
+        if (isAdmin) {
+          displayName = `${m.name} (${m.id})`;
+        } else if (isSelf) {
+          displayName = `${m.name} (You)`;
+        } else {
+          displayName = getAliasLabel(peerCounter++);
+        }
+
+        const lastDepositTime = deposits.length > 0
+          ? deposits[deposits.length - 1].timestamp
+          : 'No deposits yet';
+
+        return {
+          ...m,
+          displayName,
+          isSelf,
+          totalPaid,
+          depositCount: deposits.length,
+          depositsWithRunning,
+          lastDepositTime,
+          sharePct: totalPool > 0 ? (totalPaid / totalPool) * 100 : 0
+        };
+      });
+    }
+
+    function formatCurrentTimestamp() {
+      const now = new Date();
+      const datePart = now.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+      const timePart = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      return `${datePart} at ${timePart}`;
+    }
+
+    function renderAllViews() {
+      updateUnreadBadge();
+      renderContributionsView();
+      renderLoansView();
+      renderDistributionView();
+      renderMessagesView();
+    }
+
+    function updateUnreadBadge() {
+      if (!currentUser) return;
+      const badge = document.getElementById('unreadMessagesBadge');
+      if (!badge) return;
+
+      let count = 0;
+      if (currentUser.role === 'ADMIN') {
+        count = complaints.filter(c => c.status !== 'Resolved').length;
+      } else {
+        count = autoAlerts.filter(a => a.memberId === currentUser.id && !a.read).length;
+      }
+
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // VIEW 1 RENDERING: SAVINGS, DEPOSIT TIMESTAMPS & UNBIASED PERCENTAGES
+    // =========================================================================
+    function renderContributionsView() {
+      const roster = getAnonymizedRoster();
+      const isAdmin = currentUser && currentUser.role === 'ADMIN';
+      const totalPool = roster.reduce((sum, m) => sum + m.totalPaid, 0);
+      const totalDepositsCount = roster.reduce((sum, m) => sum + m.depositCount, 0);
+
+      document.getElementById('kpiTotalCollected').textContent = formatMoney(totalPool);
+      document.getElementById('kpiTotalDepositsCount').textContent = `${totalDepositsCount} Deposit${totalDepositsCount === 1 ? '' : 's'}`;
+      document.getElementById('kpiMembersBreakdown').textContent = `Across ${roster.length} circle members`;
+
+      const selfMember = roster.find(m => m.isSelf);
+      const personalHistoryCard = document.getElementById('personalDepositHistoryCard');
+      personalHistoryCard.classList.toggle('hidden', !selfMember);
+
+      if (selfMember) {
+        document.getElementById('kpiPersonalLabel').textContent = 'Your Accumulated Savings';
+        document.getElementById('kpiPersonalPaid').textContent = formatMoney(selfMember.totalPaid);
+        document.getElementById('kpiPersonalSub').textContent = `${selfMember.depositCount} deposit${selfMember.depositCount === 1 ? '' : 's'} recorded • Unlimited cap`;
+
+        document.getElementById('kpiShareLabel').textContent = 'Your Circle Ownership Share';
+        document.getElementById('kpiPersonalShare').textContent = `${selfMember.sharePct.toFixed(2)}%`;
+        document.getElementById('kpiShareBar').style.width = `${Math.min(100, selfMember.sharePct)}%`;
+
+        // Pending Deposit Edit Consent Banner
+        const pendingEdits = selfMember.depositsWithRunning.filter(d => d.consentStatus === 'Pending Consent');
+        const consentSection = document.getElementById('memberPendingConsentSection');
+        const consentList = document.getElementById('memberPendingConsentList');
+        if (pendingEdits.length > 0) {
+          consentSection.classList.remove('hidden');
+          consentList.innerHTML = pendingEdits.map(d => {
+            const latestEdit = (d.editHistory && d.editHistory.length > 0) ? d.editHistory[d.editHistory.length - 1] : null;
+            return `
+              <div class="p-3.5 rounded-xl bg-white border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-xs space-y-1">
+                  <div class="font-extrabold text-slate-900">
+                    Deposit #${d.seq} (${escapeHtml(d.timestamp)}):
+                    ${latestEdit ? `<span class="line-through text-slate-400">${formatMoney(latestEdit.previousAmount)}</span> → ` : ''}
+                    <span class="text-emerald-700">${formatMoney(d.amount)}</span>
+                  </div>
+                  ${latestEdit ? `<div class="text-slate-600">Reason: "${escapeHtml(latestEdit.reason)}"</div>` : ''}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" onclick="respondToDepositConsent('${selfMember.id}', '${d.id}', 'Approved')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+                    ✓ Approve / Consent
+                  </button>
+                  <button type="button" onclick="respondToDepositConsent('${selfMember.id}', '${d.id}', 'Disputed')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">
+                    ✕ Dispute
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          consentSection.classList.add('hidden');
+        }
+
+        // Personal Deposit History Table
+        const personalHistoryBody = document.getElementById('personalDepositHistoryBody');
+        const reversedDeposits = [...selfMember.depositsWithRunning].reverse();
+        if (reversedDeposits.length === 0) {
+          personalHistoryBody.innerHTML = `
+            <tr>
+              <td colspan="5" class="py-8 px-6 text-center">
+                <div class="text-sm font-bold text-slate-700">No Deposits Recorded Yet (UGX 0)</div>
+                <p class="text-xs text-slate-500 mt-1">You are an active member of FUTURE PLANNER'S SACCO. Every deposit you make will appear here with its exact date and time.</p>
+              </td>
+            </tr>
+          `;
+        } else {
+          personalHistoryBody.innerHTML = reversedDeposits.map(d => {
+            const consentPill = d.consentStatus === 'Pending Consent'
+              ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">Consent Needed</span>`
+              : d.consentStatus === 'Approved'
+                ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Consent Approved</span>`
+                : d.consentStatus === 'Disputed'
+                  ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Disputed</span>`
+                  : '';
+
+            return `
+              <tr class="hover:bg-emerald-50/40 transition-colors">
+                <td class="py-3 px-4 sm:px-6 font-mono text-xs text-slate-500">#${d.seq}</td>
+                <td class="py-3 px-4 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    ${escapeHtml(d.timestamp)}
+                  </span>
+                </td>
+                <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(d.note || 'Savings Deposit')}${consentPill}</td>
+                <td class="py-3 px-4 text-right whitespace-nowrap font-bold text-emerald-700">+ ${formatMoney(d.amount)}</td>
+                <td class="py-3 px-4 sm:px-6 text-right whitespace-nowrap font-extrabold text-slate-900">${formatMoney(d.runningBalance)}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } else {
+        const avgSavings = roster.length > 0 ? totalPool / roster.length : 0;
+        document.getElementById('kpiPersonalLabel').textContent = 'Average Member Savings';
+        document.getElementById('kpiPersonalPaid').textContent = formatMoney(avgSavings);
+        document.getElementById('kpiPersonalSub').textContent = 'Mean accumulated savings per member';
+
+        const topSaver = [...roster].sort((a, b) => b.totalPaid - a.totalPaid)[0];
+        document.getElementById('kpiShareLabel').textContent = 'Largest Pool Share';
+        document.getElementById('kpiPersonalShare').textContent = topSaver ? `${topSaver.sharePct.toFixed(1)}%` : '0.0%';
+        document.getElementById('kpiShareBar').style.width = `${topSaver ? Math.min(100, topSaver.sharePct) : 0}%`;
+        document.getElementById('memberPendingConsentSection').classList.add('hidden');
+      }
+
+      // Filter & Sort Table
+      const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sortBy = document.getElementById('sortSelect').value;
+
+      let filtered = roster.filter(m => m.displayName.toLowerCase().includes(searchTerm));
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'paidDesc') return b.totalPaid - a.totalPaid;
+        if (sortBy === 'depositsDesc') return b.depositCount - a.depositCount;
+        return b.id.localeCompare(a.id);
+      });
+
+      const tbody = document.getElementById('membersTableBody');
+      const emptyState = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        tbody.innerHTML = filtered.map(member => {
+          const rowHighlight = member.isSelf ? 'bg-emerald-50/70 hover:bg-emerald-50' : 'hover:bg-slate-50/90';
+
+          return `
+            <tr class="${rowHighlight} transition-colors">
+              <td class="py-3.5 px-4 sm:px-6 whitespace-nowrap">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-full ${member.isSelf ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'} font-bold text-xs flex items-center justify-center shrink-0">
+                    ${member.isSelf ? '★' : member.displayName.replace('Member ', '').slice(0, 2)}
+                  </div>
+                  <div>
+                    <div class="font-bold ${member.isSelf ? 'text-emerald-900' : 'text-slate-900'}">${escapeHtml(member.displayName)}</div>
+                    <div class="text-[11px] text-slate-400">${member.isSelf ? 'Your Verified Account • Unlimited Cap' : 'Anonymized Peer Account'}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3.5 px-4 text-right whitespace-nowrap font-extrabold text-slate-900">${formatMoney(member.totalPaid)}</td>
+              <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+                  ${member.depositCount} time${member.depositCount === 1 ? '' : 's'}
+                </span>
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-600 font-medium">
+                🕒 ${escapeHtml(member.lastDepositTime)}
+              </td>
+              <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700">
+                  ${member.sharePct.toFixed(2)}%
+                </span>
+              </td>
+              <td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">
+                <div class="inline-flex items-center justify-end gap-1.5">
+                  <button onclick="openHistoryModal('${member.id}')" class="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer">
+                    View Timestamps (${member.depositCount})
+                  </button>
+                  ${isAdmin ? `
+                    <button onclick="openDepositModal('${member.id}')" class="px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors cursor-pointer">
+                      + Credit
+                    </button>
+                    <button onclick="openDeleteMemberModal('${member.id}')" class="px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors cursor-pointer" title="Delete member">
+                      Delete
+                    </button>
+                  ` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      updateCharts(roster);
+    }
+
+    // =========================================================================
+    // VIEW 2 RENDERING: LOANS & 5% MONTHLY INTEREST
+    // =========================================================================
+    function renderLoansView() {
+      const roster = getAnonymizedRoster();
+      const isAdmin = currentUser && currentUser.role === 'ADMIN';
+
+      const enrichedLoans = loans.map(loan => {
+        const borrower = roster.find(m => m.id === loan.memberId) || { displayName: 'Unknown Member', isSelf: false };
+        const monthlyInterest = loan.principal * MONTHLY_INTEREST_RATE;
+        const accruedInterest = monthlyInterest * loan.monthsActive;
+        const totalRepayment = loan.principal + accruedInterest;
+        return {
+          ...loan,
+          borrower,
+          monthlyInterest,
+          accruedInterest,
+          totalRepayment,
+        };
+      });
+
+      const totalPrincipal = enrichedLoans.reduce((s, l) => s + l.principal, 0);
+      const totalMonthlyInterest = enrichedLoans.reduce((s, l) => s + l.monthlyInterest, 0);
+      const totalAccruedInterest = enrichedLoans.reduce((s, l) => s + l.accruedInterest, 0);
+
+      document.getElementById('kpiActiveBorrowers').textContent = `${enrichedLoans.length} Member${enrichedLoans.length === 1 ? '' : 's'}`;
+      document.getElementById('kpiTotalPrincipal').textContent = formatMoney(totalPrincipal);
+      document.getElementById('kpiMonthlyInterest').textContent = formatMoney(totalMonthlyInterest);
+      document.getElementById('kpiTotalAccruedInterest').textContent = formatMoney(totalAccruedInterest);
+
+      const tbody = document.getElementById('loansTableBody');
+      if (enrichedLoans.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${isAdmin ? 8 : 7}" class="py-12 px-6 text-center">
+              <div class="text-sm font-bold text-slate-700">No Active Loans Taken So Far</div>
+              <p class="text-xs text-slate-500 mt-1">All FUTURE PLANNER'S SACCO funds are currently intact in the savings pool. Any future loan issued will automatically calculate 5% monthly interest here.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = enrichedLoans.map(loan => {
+        const rowHighlight = loan.borrower.isSelf ? 'bg-amber-50/70' : 'hover:bg-slate-50';
+        return `
+          <tr class="${rowHighlight} transition-colors">
+            <td class="py-3.5 px-4 sm:px-6 whitespace-nowrap">
+              <div class="font-bold ${loan.borrower.isSelf ? 'text-amber-900' : 'text-slate-900'}">${escapeHtml(loan.borrower.displayName)}</div>
+              <div class="text-[11px] text-slate-400">Issued: ${escapeHtml(loan.dateIssued)}</div>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap font-semibold text-slate-800">${formatMoney(loan.principal)}</td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">5% / mo</span>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap font-bold text-amber-700">${formatMoney(loan.monthlyInterest)}</td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap text-xs font-semibold text-slate-600">${loan.monthsActive} mo${loan.monthsActive > 1 ? 's' : ''}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap font-extrabold text-emerald-700">${formatMoney(loan.accruedInterest)}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap font-extrabold text-slate-900">${formatMoney(loan.totalRepayment)}</td>
+            ${isAdmin ? `
+              <td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">
+                <button onclick="settleLoan('${loan.id}')" class="px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg cursor-pointer">
+                  Mark Repaid
+                </button>
+              </td>
+            ` : ''}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // VIEW 3 RENDERING: PROPORTIONAL INTEREST DISTRIBUTION
+    // =========================================================================
+    function renderDistributionView() {
+      const roster = getAnonymizedRoster();
+      const totalPool = roster.reduce((sum, m) => sum + m.totalPaid, 0);
+
+      const totalMonthlyInterest = loans.reduce((sum, l) => sum + (l.principal * MONTHLY_INTEREST_RATE), 0);
+      const totalAccruedInterest = loans.reduce((sum, l) => sum + (l.principal * MONTHLY_INTEREST_RATE * l.monthsActive), 0);
+
+      const distributed = roster
+        .map(m => {
+          const weightRatio = totalPool > 0 ? m.totalPaid / totalPool : 0;
+          return {
+            ...m,
+            weightPct: weightRatio * 100,
+            monthlyDividend: totalMonthlyInterest * weightRatio,
+            accruedDividend: totalAccruedInterest * weightRatio,
+          };
+        })
+        .sort((a, b) => b.totalPaid - a.totalPaid);
+
+      const selfDist = distributed.find(m => m.isSelf);
+      if (selfDist) {
+        document.getElementById('distPersonalTitle').textContent = `${selfDist.displayName} — Dividend Share`;
+        document.getElementById('distPersonalAccrued').textContent = formatMoney(selfDist.accruedDividend);
+        document.getElementById('distPersonalMonthly').textContent = `${formatMoney(selfDist.monthlyDividend)} / mo`;
+        document.getElementById('distPersonalWeight').textContent = `${selfDist.weightPct.toFixed(2)}%`;
+      } else {
+        document.getElementById('distPersonalTitle').textContent = 'Total Circle Interest Pool';
+        document.getElementById('distPersonalAccrued').textContent = formatMoney(totalAccruedInterest);
+        document.getElementById('distPersonalMonthly').textContent = `${formatMoney(totalMonthlyInterest)} / mo`;
+        document.getElementById('distPersonalWeight').textContent = '100.00%';
+      }
+
+      const tbody = document.getElementById('distributionTableBody');
+      tbody.innerHTML = distributed.map(item => {
+        const rowHighlight = item.isSelf ? 'bg-emerald-50/80' : 'hover:bg-slate-50';
+        return `
+          <tr class="${rowHighlight} transition-colors">
+            <td class="py-3.5 px-4 sm:px-6 whitespace-nowrap">
+              <div class="font-bold ${item.isSelf ? 'text-emerald-900' : 'text-slate-900'}">${escapeHtml(item.displayName)}</div>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap font-semibold text-slate-700">${formatMoney(item.totalPaid)}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700">${item.weightPct.toFixed(2)}%</span>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap font-semibold text-amber-700">+ ${formatMoney(item.monthlyDividend)}</td>
+            <td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap font-extrabold text-emerald-700">+ ${formatMoney(item.accruedDividend)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // VIEW 4 RENDERING: AUTOMATED DEPOSIT ALERTS & COMPLAINTS TO ADMIN
+    // =========================================================================
+    function renderMessagesView() {
+      if (!currentUser) return;
+      const isAdmin = currentUser.role === 'ADMIN';
+
+      const visibleAlerts = isAdmin
+        ? autoAlerts
+        : autoAlerts.filter(a => a.memberId === currentUser.id);
+
+      const alertsContainer = document.getElementById('autoAlertsList');
+      if (visibleAlerts.length === 0) {
+        alertsContainer.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">No automated deposit notifications yet.</div>`;
+      } else {
+        alertsContainer.innerHTML = visibleAlerts.map(alert => {
+          const unreadBg = !alert.read && !isAdmin ? 'bg-emerald-50/70' : 'bg-white';
+          return `
+            <div class="p-4 ${unreadBg} hover:bg-slate-50 transition-colors">
+              <div class="flex items-start justify-between gap-2">
+                <div class="text-xs font-extrabold text-emerald-800">${escapeHtml(alert.title)}</div>
+                <span class="text-[11px] text-slate-400 whitespace-nowrap">${escapeHtml(alert.timestamp)}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(alert.message)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const visibleComplaints = isAdmin
+        ? complaints
+        : complaints.filter(c => c.memberId === currentUser.id);
+
+      document.getElementById('complaintsListTitle').textContent = isAdmin
+        ? `Admin Inbox — Member Complaints & Feedback (${complaints.length})`
+        : `My Sent Complaints & Admin Replies (${visibleComplaints.length})`;
+
+      document.getElementById('complaintsListSub').textContent = isAdmin
+        ? 'View member reports on unrecorded deposits, edit disputes, and reply directly'
+        : "Messages you sent to the FUTURE PLANNER'S SACCO Admin";
+
+      const threadsContainer = document.getElementById('complaintsThreadList');
+      if (visibleComplaints.length === 0) {
+        threadsContainer.innerHTML = `
+          <div class="p-8 text-center text-xs text-slate-500">
+            ${isAdmin ? 'No member complaints or messages received yet.' : 'You have not sent any feedback or complaints to the Admin yet.'}
+          </div>
+        `;
+      } else {
+        threadsContainer.innerHTML = visibleComplaints.map(comp => {
+          const statusBadge = comp.status === 'Resolved'
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Resolved</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Open • Pending Admin</span>`;
+
+          const claimedHtml = comp.claimedAmount > 0
+            ? `<span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-800 font-bold text-[11px]">Claimed Deposit: ${formatMoney(comp.claimedAmount)}</span>`
+            : '';
+
+          const replyHtml = comp.adminReply
+            ? `
+              <div class="mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                <div class="font-bold text-emerald-900">Admin Response (${escapeHtml(comp.repliedAt || 'Just now')}):</div>
+                <p class="text-emerald-800 mt-0.5">${escapeHtml(comp.adminReply)}</p>
+              </div>
+            `
+            : '';
+
+          const adminActions = isAdmin
+            ? `
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <button onclick="openDepositModal('${comp.memberId}', ${comp.claimedAmount || 0})" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+                  + Credit Member's Deposit Now
+                </button>
+                <button onclick="openReplyComplaintModal('${comp.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">
+                  Reply / Mark Resolved
+                </button>
+              </div>
+            `
+            : '';
+
+          return `
+            <div class="p-5 hover:bg-slate-50/70 transition-colors">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-extrabold text-slate-900">${isAdmin ? `${escapeHtml(comp.memberName)} (${escapeHtml(comp.memberId)})` : 'You'}</span>
+                  <span class="mx-1.5 text-slate-300">•</span>
+                  <span class="text-xs font-bold text-amber-800">${escapeHtml(comp.category)}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-slate-400">${escapeHtml(comp.timestamp)}</span>
+                  ${statusBadge}
+                </div>
+              </div>
+              ${claimedHtml}
+              <p class="text-xs text-slate-700 mt-2 leading-relaxed">${escapeHtml(comp.message)}</p>
+              ${replyHtml}
+              ${adminActions}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function handleComplaintSubmit(event) {
+      event.preventDefault();
+      if (!currentUser || currentUser.role === 'ADMIN') return;
+
+      const category = document.getElementById('complaintCategory').value;
+      const claimedAmount = Number(document.getElementById('complaintClaimedAmount').value || 0);
+      const message = document.getElementById('complaintMessageInput').value.trim();
+      if (!message) return;
+
+      complaints.unshift({
+        id: 'CMP-' + Math.floor(1000 + Math.random() * 9000),
+        memberId: currentUser.id,
+        memberName: currentUser.name,
+        timestamp: formatCurrentTimestamp(),
+        category,
+        claimedAmount,
+        message,
+        status: 'Open',
+        adminReply: '',
+        repliedAt: ''
+      });
+
+      saveData();
+      clearFormDrafts();
+      document.getElementById('complaintForm').reset();
+      renderAllViews();
+      showToast('Your message & complaint was sent directly to the Admin!');
+    }
+
+    function openReplyComplaintModal(complaintId) {
+      const comp = complaints.find(c => c.id === complaintId);
+      if (!comp) return;
+      document.getElementById('replyComplaintId').value = comp.id;
+      document.getElementById('replyComplaintPreview').innerHTML = `
+        <strong>From ${escapeHtml(comp.memberName)} (${escapeHtml(comp.memberId)}):</strong><br/>
+        "${escapeHtml(comp.message)}"
+      `;
+      document.getElementById('replyComplaintText').value = comp.adminReply || '';
+      openModal('replyComplaintModal');
+    }
+
+    function handleReplyComplaintSubmit(event) {
+      event.preventDefault();
+      const id = document.getElementById('replyComplaintId').value;
+      const replyText = document.getElementById('replyComplaintText').value.trim();
+      const comp = complaints.find(c => c.id === id);
+      if (!comp || !replyText) return;
+
+      comp.adminReply = replyText;
+      comp.repliedAt = formatCurrentTimestamp();
+      comp.status = 'Resolved';
+
+      autoAlerts.unshift({
+        id: 'ALT-' + Date.now(),
+        memberId: comp.memberId,
+        timestamp: comp.repliedAt,
+        title: `Admin Replied to Your ${comp.category}`,
+        message: `Admin Response: "${replyText}"`,
+        read: false
+      });
+
+      saveData();
+      renderAllViews();
+      closeModal('replyComplaintModal');
+      showToast(`Reply sent to ${comp.memberName} and ticket marked Resolved!`);
+    }
+
+    function markAllAlertsRead() {
+      if (!currentUser) return;
+      autoAlerts.forEach(a => {
+        if (currentUser.role === 'ADMIN' || a.memberId === currentUser.id) {
+          a.read = true;
+        }
+      });
+      saveData();
+      renderAllViews();
+      showToast('Notifications marked as read.');
+    }
+
+    // =========================================================================
+    // DEPOSIT TIMESTAMPS MODAL, UNLIMITED DEPOSITS & DEPOSIT EDIT WITH CONSENT
+    // =========================================================================
+    function openHistoryModal(memberId) {
+      const roster = getAnonymizedRoster();
+      const member = roster.find(m => m.id === memberId);
+      if (!member) return;
+
+      const isAdmin = currentUser && currentUser.role === 'ADMIN';
+      document.getElementById('historyModalTitle').textContent = `${member.displayName} — Deposit Timestamps`;
+      document.getElementById('historyModalSub').textContent = `Total Accumulated: ${formatMoney(member.totalPaid)} across ${member.depositCount} deposit${member.depositCount === 1 ? '' : 's'}`;
+      document.getElementById('historyModalEditHint').textContent = isAdmin
+        ? 'Admin Mode: Click "Edit Deposit" on any deposit to correct it with member consent.'
+        : 'Every deposit is permanently timestamped.';
+
+      const reversed = [...member.depositsWithRunning].reverse();
+      const historyBody = document.getElementById('historyModalBody');
+      if (reversed.length === 0) {
+        historyBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-8 px-6 text-center">
+              <div class="text-sm font-bold text-slate-700">No Deposits Made Yet</div>
+              <p class="text-xs text-slate-500 mt-1">This member currently has a balance of UGX 0. Use "+ Credit" whenever they make their first deposit.</p>
+            </td>
+          </tr>
+        `;
+      } else {
+        historyBody.innerHTML = reversed.map(d => {
+          const consentTag = d.consentStatus === 'Pending Consent'
+            ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900">Pending Consent</span>`
+            : d.consentStatus === 'Approved'
+              ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Consented</span>`
+              : d.consentStatus === 'Disputed'
+                ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Disputed</span>`
+                : '';
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 sm:px-6 font-mono text-xs text-slate-500">#${d.seq}</td>
+              <td class="py-3 px-4 whitespace-nowrap text-xs font-bold text-slate-900">${escapeHtml(d.timestamp)}</td>
+              <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(d.note || 'Savings Deposit')}${consentTag}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap font-bold text-emerald-700">+ ${formatMoney(d.amount)}</td>
+              <td class="py-3 px-4 sm:px-6 text-right whitespace-nowrap">
+                <div class="inline-flex items-center justify-end gap-2">
+                  <span class="font-extrabold text-slate-900">${formatMoney(d.runningBalance)}</span>
+                  ${isAdmin ? `
+                    <button type="button" onclick="openEditDepositModal('${member.id}', '${d.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer">
+                      Edit Deposit
+                    </button>
+                  ` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      openModal('historyModal');
+    }
+
+    function openEditDepositModal(memberId, depositId) {
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      const member = members.find(m => m.id === memberId);
+      if (!member) return;
+      const depIndex = member.deposits.findIndex(d => d.id === depositId);
+      if (depIndex === -1) return;
+      const dep = member.deposits[depIndex];
+
+      closeModal('historyModal');
+
+      document.getElementById('editDepositMemberId').value = member.id;
+      document.getElementById('editDepositId').value = dep.id;
+      document.getElementById('editDepositMemberName').textContent = `${member.name} (${member.id})`;
+      document.getElementById('editDepositSeqLabel').textContent = `Deposit #${depIndex + 1}`;
+      document.getElementById('editDepositOriginalAmount').textContent = formatMoney(dep.amount);
+      document.getElementById('editDepositOriginalTime').textContent = dep.timestamp;
+
+      document.getElementById('editDepositAmountInput').value = dep.amount;
+      document.getElementById('editDepositTimestampInput').value = dep.timestamp;
+      document.getElementById('editDepositNoteInput').value = dep.note || 'Savings Deposit';
+      document.getElementById('editDepositReasonInput').value = '';
+      document.getElementById('requireMemberConsentCheckbox').checked = true;
+
+      openModal('editDepositModal');
+    }
+
+    function handleEditDepositSubmit(event) {
+      event.preventDefault();
+      const memberId = document.getElementById('editDepositMemberId').value;
+      const depositId = document.getElementById('editDepositId').value;
+      const newAmount = Number(document.getElementById('editDepositAmountInput').value);
+      const newTimestamp = document.getElementById('editDepositTimestampInput').value.trim();
+      const newNote = document.getElementById('editDepositNoteInput').value.trim();
+      const reason = document.getElementById('editDepositReasonInput').value.trim();
+      const requireConsent = document.getElementById('requireMemberConsentCheckbox').checked;
+
+      const member = members.find(m => m.id === memberId);
+      if (!member || isNaN(newAmount) || newAmount < 0 || !reason) return;
+
+      const dep = member.deposits.find(d => d.id === depositId);
+      if (!dep) return;
+
+      const previousAmount = Number(dep.amount);
+      const previousTimestamp = dep.timestamp;
+      const editedAt = formatCurrentTimestamp();
+
+      if (!Array.isArray(dep.editHistory)) dep.editHistory = [];
+      dep.editHistory.push({
+        editedAt,
+        previousAmount,
+        newAmount,
+        previousTimestamp,
+        newTimestamp,
+        reason,
+        consentRequired: requireConsent
+      });
+
+      dep.amount = newAmount;
+      dep.timestamp = newTimestamp || previousTimestamp;
+      dep.note = newNote || dep.note;
+      dep.consentStatus = requireConsent ? 'Pending Consent' : 'Notified';
+
+      const newAccumulatedTotal = member.deposits.reduce((sum, d) => sum + Number(d.amount || 0), 0);
+
+      depositEditLogs.unshift({
+        id: 'EDIT-' + Date.now(),
+        memberId: member.id,
+        memberName: member.name,
+        depositId: dep.id,
+        editedAt,
+        previousAmount,
+        newAmount,
+        reason,
+        consentStatus: dep.consentStatus
+      });
+
+      autoAlerts.unshift({
+        id: 'ALT-' + Date.now(),
+        memberId: member.id,
+        timestamp: editedAt,
+        title: requireConsent
+          ? `Deposit Edited (Consent Requested): UGX ${previousAmount.toLocaleString('en-UG')} → UGX ${newAmount.toLocaleString('en-UG')}`
+          : `Deposit Record Updated: UGX ${previousAmount.toLocaleString('en-UG')} → UGX ${newAmount.toLocaleString('en-UG')}`,
+        message: `Hello ${member.name}, the Admin edited your deposit (${dep.timestamp}) from UGX ${previousAmount.toLocaleString('en-UG')} to UGX ${newAmount.toLocaleString('en-UG')}. Reason: "${reason}". Your updated accumulated balance is UGX ${newAccumulatedTotal.toLocaleString('en-UG')}.`,
+        read: false
+      });
+
+      saveData();
+      renderAllViews();
+      closeModal('editDepositModal');
+      showToast(`Deposit updated for ${member.name} & notification sent!`);
+    }
+
+    function respondToDepositConsent(memberId, depositId, decision) {
+      const member = members.find(m => m.id === memberId);
+      if (!member) return;
+      const dep = member.deposits.find(d => d.id === depositId);
+      if (!dep) return;
+
+      dep.consentStatus = decision;
+      const respondedAt = formatCurrentTimestamp();
+
+      const matchingLog = depositEditLogs.find(l => l.depositId === depositId && l.memberId === memberId);
+      if (matchingLog) matchingLog.consentStatus = decision;
+
+      if (decision === 'Approved') {
+        autoAlerts.unshift({
+          id: 'ALT-' + Date.now(),
+          memberId: member.id,
+          timestamp: respondedAt,
+          title: `Consent Confirmed for Edited Deposit`,
+          message: `You approved the edited deposit of UGX ${Number(dep.amount).toLocaleString('en-UG')} (${dep.timestamp}).`,
+          read: true
+        });
+        showToast('Thank you! Your consent to the deposit edit has been recorded.');
+      } else {
+        complaints.unshift({
+          id: 'CMP-' + Math.floor(1000 + Math.random() * 9000),
+          memberId: member.id,
+          memberName: member.name,
+          timestamp: respondedAt,
+          category: 'Disputed Deposit Edit',
+          claimedAmount: Number(dep.amount),
+          message: `I do not consent to the edit made on my deposit (${dep.timestamp}) now showing UGX ${Number(dep.amount).toLocaleString('en-UG')}. Please review with me.`,
+          status: 'Open',
+          adminReply: '',
+          repliedAt: ''
+        });
+        showToast('Edit flagged and sent to the Admin Inbox for review.');
+      }
+
+      saveData();
+      renderAllViews();
+    }
+
+    function openDepositModal(preselectMemberId = '', prefillAmount = 0) {
+      const select = document.getElementById('depositMemberSelect');
+      select.innerHTML = members.map(m => {
+        const total = m.deposits.reduce((s, d) => s + Number(d.amount || 0), 0);
+        return `<option value="${m.id}">${escapeHtml(m.name)} (${m.id}) — Saved: ${formatMoney(total)}</option>`;
+      }).join('');
+
+      if (preselectMemberId) select.value = preselectMemberId;
+      document.getElementById('depositAmountInput').value = prefillAmount > 0 ? prefillAmount : '';
+      document.getElementById('depositNoteInput').value = '';
+      updateDepositMemberInfo();
+      openModal('depositModal');
+    }
+
+    function updateDepositMemberInfo() {
+      const memberId = document.getElementById('depositMemberSelect').value;
+      const member = members.find(m => m.id === memberId);
+      if (!member) return;
+      const total = member.deposits.reduce((s, d) => s + Number(d.amount || 0), 0);
+      document.getElementById('depositCurrentAccumulated').textContent = formatMoney(total);
+    }
+
+    function handleDepositSubmit(event) {
+      event.preventDefault();
+      const memberId = document.getElementById('depositMemberSelect').value;
+      const amount = Number(document.getElementById('depositAmountInput').value);
+      const note = document.getElementById('depositNoteInput').value.trim() || 'Savings Deposit';
+      const member = members.find(m => m.id === memberId);
+      if (!member || isNaN(amount) || amount <= 0) return;
+
+      const timestamp = formatCurrentTimestamp();
+      member.deposits.push({
+        id: 'DEP-' + Math.floor(1000 + Math.random() * 9000),
+        timestamp,
+        amount,
+        note,
+        consentStatus: 'Not Required',
+        editHistory: []
+      });
+
+      const newTotal = member.deposits.reduce((s, d) => s + Number(d.amount || 0), 0);
+
+      autoAlerts.unshift({
+        id: 'ALT-' + Date.now(),
+        memberId: member.id,
+        timestamp,
+        title: `Savings Credited: +UGX ${amount.toLocaleString('en-UG')}`,
+        message: `Hello ${member.name}, your deposit of UGX ${amount.toLocaleString('en-UG')} (${note}) was recorded on ${timestamp}. Your new accumulated savings balance is UGX ${newTotal.toLocaleString('en-UG')}.`,
+        read: false
+      });
+
+      saveData();
+      renderAllViews();
+      closeModal('depositModal');
+      showToast(`Credited ${formatMoney(amount)} to ${member.name} & sent auto-alert!`);
+    }
+
+    function openMemberModal() {
+      document.getElementById('memberNameInput').value = '';
+      document.getElementById('memberPaidInput').value = '0';
+      openModal('memberModal');
+    }
+
+    function handleMemberSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('memberNameInput').value.trim();
+      const openingPaid = Math.max(0, Number(document.getElementById('memberPaidInput').value || 0));
+      if (!name) return;
+
+      // Generate next unique Circle ID safely even after deletions
+      const maxNum = members.reduce((max, m) => {
+        const num = parseInt(String(m.id).replace(/[^0-9]/g, ''), 10);
+        return !isNaN(num) && num > max ? num : max;
+      }, 0);
+      const nextId = 'FPC-' + String(maxNum + 1).padStart(3, '0');
+
+      const timestamp = formatCurrentTimestamp();
+      const deposits = openingPaid > 0
+        ? [{ id: 'DEP-' + Math.floor(1000 + Math.random() * 9000), timestamp, amount: openingPaid, note: 'Opening Deposit', consentStatus: 'Not Required', editHistory: [] }]
+        : [];
+
+      members.push({ id: nextId, password: 'pass123', name, deposits });
+
+      if (openingPaid > 0) {
+        autoAlerts.unshift({
+          id: 'ALT-' + Date.now(),
+          memberId: nextId,
+          timestamp,
+          title: `Welcome & Opening Deposit Credited: +UGX ${openingPaid.toLocaleString('en-UG')}`,
+          message: `Hello ${name}, welcome to FUTURE PLANNER'S SACCO! Your opening deposit of UGX ${openingPaid.toLocaleString('en-UG')} was recorded on ${timestamp}.`,
+          read: false
+        });
+      } else {
+        autoAlerts.unshift({
+          id: 'ALT-' + Date.now(),
+          memberId: nextId,
+          timestamp,
+          title: `Welcome to FUTURE PLANNER'S SACCO (${nextId})`,
+          message: `Hello ${name}, your membership account (${nextId}) is active with UGX 0 initial balance. You can deposit any amount at any time.`,
+          read: false
+        });
+      }
+
+      saveData();
+      renderAllViews();
+      closeModal('memberModal');
+      showToast(`Added ${name} (${nextId})${openingPaid === 0 ? ' with UGX 0 opening balance' : ''}!`);
+    }
+
+    function openDeleteMemberModal(memberId) {
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      const member = members.find(m => m.id === memberId);
+      if (!member) return;
+
+      const totalSavings = (member.deposits || []).reduce((s, d) => s + Number(d.amount || 0), 0);
+      document.getElementById('deleteMemberIdInput').value = member.id;
+      document.getElementById('deleteMemberSummaryText').textContent =
+        `${member.name} (${member.id}) • Accumulated Savings: ${formatMoney(totalSavings)}`;
+      document.getElementById('deleteMemberError').classList.add('hidden');
+      openModal('deleteMemberModal');
+    }
+
+    function confirmDeleteMember() {
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      const memberId = document.getElementById('deleteMemberIdInput').value;
+      const errEl = document.getElementById('deleteMemberError');
+      const member = members.find(m => m.id === memberId);
+      if (!member) return;
+
+      const hasActiveLoan = loans.some(l => l.memberId === memberId);
+      if (hasActiveLoan) {
+        errEl.textContent = 'Cannot delete this member while they have an active unpaid loan. Mark their loan repaid first.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const deletedName = member.name;
+      members = members.filter(m => m.id !== memberId);
+      autoAlerts = autoAlerts.filter(a => a.memberId !== memberId);
+      complaints = complaints.filter(c => c.memberId !== memberId);
+
+      saveData();
+      renderAllViews();
+      closeModal('deleteMemberModal');
+      showToast(`Deleted member ${deletedName} (${memberId}) and updated pool shares.`);
+    }
+
+    // =========================================================================
+    // ADMIN LOAN ACTIONS (5% MONTHLY INTEREST)
+    // =========================================================================
+    function openLoanModal() {
+      const select = document.getElementById('loanMemberSelect');
+      select.innerHTML = members.map(m => `<option value="${m.id}">${escapeHtml(m.name)} (${m.id})</option>`).join('');
+      document.getElementById('loanPrincipalInput').value = '';
+      document.getElementById('loanMonthsInput').value = '2';
+      openModal('loanModal');
+    }
+
+    function handleLoanSubmit(event) {
+      event.preventDefault();
+      const memberId = document.getElementById('loanMemberSelect').value;
+      const principal = Number(document.getElementById('loanPrincipalInput').value);
+      const monthsActive = Number(document.getElementById('loanMonthsInput').value);
+      if (!memberId || principal <= 0 || monthsActive <= 0) return;
+
+      const today = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+      loans.push({
+        id: 'LN-' + Math.floor(100 + Math.random() * 900),
+        memberId,
+        principal,
+        monthsActive,
+        dateIssued: today,
+      });
+
+      saveData();
+      renderAllViews();
+      closeModal('loanModal');
+      showToast(`Issued 5% monthly loan of ${formatMoney(principal)}!`);
+    }
+
+    function settleLoan(loanId) {
+      loans = loans.filter(l => l.id !== loanId);
+      saveData();
+      renderAllViews();
+      showToast('Loan marked as repaid.');
+    }
+
+    // =========================================================================
+    // CHARTS (ANONYMIZED LABELS, UNLIMITED ACCUMULATED SAVINGS)
+    // =========================================================================
+    function setBarChartMode(mode) {
+      barChartMode = mode;
+      savePreferences();
+      const btnAmount = document.getElementById('chartModeAmountBtn');
+      const btnPercent = document.getElementById('chartModePercentBtn');
+      if (mode === 'amount') {
+        btnAmount.className = 'px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition-all cursor-pointer';
+        btnPercent.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+      } else {
+        btnPercent.className = 'px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition-all cursor-pointer';
+        btnAmount.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+      }
+      updateCharts(getAnonymizedRoster());
+    }
+
+    function updateCharts(roster) {
+      const sorted = [...roster].sort((a, b) => b.totalPaid - a.totalPaid);
+      const labels = sorted.map(m => m.displayName);
+      const paidValues = sorted.map(m => convertAmount(m.totalPaid));
+      const shareValues = sorted.map(m => Number(m.sharePct.toFixed(2)));
+
+      const sliceColors = sorted.map((m, idx) => {
+        if (m.isSelf) return '#059669';
+        const palette = ['#6366f1', '#0ea5e9', '#8b5cf6', '#f59e0b', '#64748b', '#94a3b8', '#475569'];
+        return palette[idx % palette.length];
+      });
+
+      const poolCanvas = document.getElementById('poolShareChart');
+      if (!poolCanvas || typeof Chart === 'undefined') return;
+      const poolCtx = poolCanvas.getContext('2d');
+      if (poolShareChartInstance) poolShareChartInstance.destroy();
+
+      poolShareChartInstance = new Chart(poolCtx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data: paidValues,
+            backgroundColor: sliceColors,
+            borderWidth: 2,
+            borderColor: '#ffffff',
+            hoverOffset: 6,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 11,
+                padding: 10,
+                font: { family: 'Inter', size: 11, weight: '600' },
+                color: '#334155',
+              },
+            },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  const rawPaid = sorted[ctx.dataIndex].totalPaid;
+                  const pct = sorted[ctx.dataIndex].sharePct.toFixed(2);
+                  return ` ${ctx.label}: ${formatMoney(rawPaid)} (${pct}% of pool)`;
+                },
+              },
+            },
+          },
+        },
+      });
+
+      const progressCanvas = document.getElementById('memberProgressChart');
+      if (!progressCanvas || typeof Chart === 'undefined') return;
+      const progressCtx = progressCanvas.getContext('2d');
+      if (memberProgressChartInstance) memberProgressChartInstance.destroy();
+
+      const barDataset = barChartMode === 'amount'
+        ? [{
+            label: `Accumulated Savings (${currentCurrency})`,
+            data: paidValues,
+            backgroundColor: sorted.map(m => m.isSelf ? '#059669' : '#3b82f6'),
+            borderRadius: 8,
+            maxBarThickness: 36,
+          }]
+        : [{
+            label: 'Share of Circle Pool (%)',
+            data: shareValues,
+            backgroundColor: sorted.map(m => m.isSelf ? '#059669' : '#6366f1'),
+            borderRadius: 8,
+            maxBarThickness: 36,
+          }];
+
+      memberProgressChartInstance = new Chart(progressCtx, {
+        type: 'bar',
+        data: { labels, datasets: barDataset },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                boxWidth: 12,
+                font: { family: 'Inter', size: 11, weight: '600' },
+                color: '#334155',
+              },
+            },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  if (barChartMode === 'percent') {
+                    return ` ${ctx.dataset.label}: ${ctx.parsed.y}%`;
+                  }
+                  const raw = sorted[ctx.dataIndex].totalPaid;
+                  return ` ${ctx.dataset.label}: ${formatMoney(raw)}`;
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11, weight: '600' }, color: '#475569' },
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                font: { family: 'Inter', size: 11 },
+                color: '#64748b',
+                callback: function (val) {
+                  if (barChartMode === 'percent') return val + '%';
+                  return currentCurrency === 'UGX' ? (val / 1000) + 'k' : '$' + val;
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    // =========================================================================
+    // CURRENCY, MODALS & UTILITIES
+    // =========================================================================
+    function setCurrency(currency) {
+      currentCurrency = currency;
+      savePreferences();
+      document.getElementById('btnCurrencyUGX').className = currency === 'UGX'
+        ? 'px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-500 text-slate-950 transition-all cursor-pointer'
+        : 'px-2.5 py-1 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition-all cursor-pointer';
+      document.getElementById('btnCurrencyUSD').className = currency === 'USD'
+        ? 'px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-500 text-slate-950 transition-all cursor-pointer'
+        : 'px-2.5 py-1 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition-all cursor-pointer';
+      renderAllViews();
+    }
+
+    function convertAmount(ugxAmount) {
+      return currentCurrency === 'UGX' ? ugxAmount : Number((ugxAmount / USD_EXCHANGE_RATE).toFixed(2));
+    }
+
+    function formatMoney(ugxAmount) {
+      if (currentCurrency === 'UGX') {
+        return 'UGX ' + Math.round(ugxAmount).toLocaleString('en-UG');
+      }
+      const usdVal = ugxAmount / USD_EXCHANGE_RATE;
+      return '$' + usdVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function openBackupModal() {
+      openModal('backupModal');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
